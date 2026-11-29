@@ -138,6 +138,7 @@
     <div class="pill"><b id="sAvg">-</b><span>평균 단가</span></div>
   </div>
   <button class="copy" id="copyBtn">📋 이번 달 명세 복사</button>
+  <button class="copy" id="bkBtn" style="margin-top:6px">📓 옵시디언 백업 (전체 기록 복사)</button>
 </div>
 
 <div class="quick">
@@ -215,6 +216,16 @@
       <button class="btn-del" id="setCancel" style="background:#F6F4FC;color:var(--sub)">취소</button>
       <button class="btn-ok" id="setSave">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- obsidian backup (fallback when auto-copy fails) -->
+<div class="modal" id="bkModal">
+  <div class="box">
+    <h2>옵시디언 백업</h2>
+    <div class="note" style="margin:0 0 8px">자동 복사가 안 됐어요. 아래 글을 길게 눌러 전체 선택 → 복사한 뒤, 옵시디언 「공수 기록」 노트에 붙여넣으세요.</div>
+    <textarea id="bkText" readonly style="width:100%;height:42vh;border-radius:12px;border:1.5px solid var(--line);background:#FCFBFF;padding:10px;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink);resize:none"></textarea>
+    <div class="acts" style="margin-top:10px"><button class="btn-ok" id="bkClose">닫기</button></div>
   </div>
 </div>
 
@@ -492,6 +503,78 @@
       ta.remove();
     }
   };
+
+  /* obsidian backup: every month -> one markdown note */
+  const MONTH_RE = /^m_\d{4}_\d{2}$/;
+  function localMonthKeys(){
+    const out = [];
+    try {
+      for (let i=0; i<localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (k && k.indexOf('gongsu_') === 0 && MONTH_RE.test(k.slice(7))) out.push(k.slice(7));
+      }
+    } catch(e){}
+    return out;
+  }
+  function allMonthKeys(){
+    return new Promise(res => {
+      if (cloudOK && tg.CloudStorage.getKeys){
+        tg.CloudStorage.getKeys((err, keys) => {
+          if (err || !keys) return res(localMonthKeys());
+          res(keys.filter(k => MONTH_RE.test(k)).concat(localMonthKeys()));
+        });
+      } else res(localMonthKeys());
+    });
+  }
+  async function readMonth(k){
+    if (loaded.has(k)) return S.months[k] || {};
+    try { return JSON.parse(await store.get(k) || '{}') || {}; } catch(e){ return {}; }
+  }
+  const p2 = n => String(n).padStart(2,'0');
+  async function buildBackup(){
+    const keys = [...new Set([...(await allMonthKeys()), ...Object.keys(S.months)])]
+      .filter(k => MONTH_RE.test(k)).sort().reverse();
+    const months = [];
+    for (const k of keys){
+      const data = await readMonth(k);
+      const ds = Object.keys(data).map(Number).filter(d => Array.isArray(data[d])).sort((a,b)=>a-b);
+      if (ds.length) months.push({ y:+k.slice(2,6), m:+k.slice(7,9), data, ds });
+    }
+    if (!months.length) return null;
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const taxOn = S.settings.tax !== 'none';
+    let md = `---\ntitle: 공수 기록\nupdated: ${stamp}\ntags: [공수, 백업]\n---\n\n# 공수 기록\n\n` +
+      `> 공수달력의 '옵시디언 백업' 버튼으로 만든 전체 기록이에요. 백업할 때는 이 노트 내용을 전부 지우고 새로 붙여넣으세요.\n\n`;
+    let sumRows = '', allDays = 0, allG = 0, allT = 0, allD = 0, body = '';
+    months.forEach(({y, m, data, ds}) => {
+      let g = 0, t = 0, ded = 0;
+      const rows = ds.map(d => {
+        const v = data[d], p = pay(v); g += v[0]; t += p; ded += deduction(p);
+        const w = DOW[new Date(y, m-1, d).getDay()];
+        return `| ${m}/${d} (${w}) | ${fmtG(v[0])} | ${won(v[1])} | ${won(p)} |`;
+      });
+      allDays += ds.length; allG += g; allT += t; allD += ded;
+      sumRows += `| ${y}년 ${m}월 | ${ds.length} | ${fmtG(g)} | ${won(t)} |` + (taxOn ? ` ${won(t-ded)} |` : '') + '\n';
+      body += `## ${y}년 ${m}월\n\n근무 ${ds.length}일 · 총 ${fmtG(g)}공수 · 합계 ${won(t)}원` +
+        (taxOn ? ` · 공제 후 예상 ${won(t-ded)}원` : '') + `\n\n| 날짜 | 공수 | 단가(원) | 일당(원) |\n| --- | --- | --- | --- |\n` + rows.join('\n') + '\n\n';
+    });
+    md += `## 월별 요약\n\n| 월 | 근무일 | 총 공수 | 합계(원) |` + (taxOn ? ' 공제 후 예상(원) |' : '') +
+      `\n| --- | --- | --- | --- |` + (taxOn ? ' --- |' : '') + '\n' + sumRows +
+      `| **전체** | **${allDays}** | **${fmtG(allG)}** | **${won(allT)}** |` + (taxOn ? ` **${won(allT-allD)}** |` : '') + '\n\n' + body;
+    if (taxOn) md += `> 공제 후 금액은 공수달력 설정(${S.settings.tax==='daily'?'일용직':'3.3%'}) 기준 추정치예요.\n`;
+    return md;
+  }
+  $('bkBtn').onclick = async () => {
+    const md = await buildBackup();
+    if (!md){ toast('백업할 기록이 없어요'); return; }
+    try { await navigator.clipboard.writeText(md); toast('복사 완료 · 옵시디언에 붙여넣기'); hapticOK(); return; } catch(e){}
+    $('bkText').value = md;
+    $('bkModal').classList.add('show');
+    setTimeout(() => { try { $('bkText').focus(); $('bkText').select(); } catch(e){} }, 50);
+  };
+  $('bkClose').onclick = () => $('bkModal').classList.remove('show');
+  $('bkModal').onclick = e => { if (e.target.id==='bkModal') $('bkModal').classList.remove('show'); };
 
   /* settings */
   const TAX_NOTE = {
