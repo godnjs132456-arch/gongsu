@@ -97,6 +97,33 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:600}
 .gate{text-align:center;padding:70px 24px;color:var(--sub);line-height:1.7;font-size:14.5px}
 .gate b{display:block;font-size:40px;margin-bottom:8px}
 .skel{opacity:.45}
+/* 🍑 연속 달성 축하 */
+.cele{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 80% at 50% 30%,#FFF3EA 0%,#FFF9F3 55%,#FFF7EF 100%);display:none;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));overflow:hidden}
+.cele.show{display:flex}
+.cele .x{position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;width:40px;height:40px;border-radius:50%;background:#EADFD5;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cele .stage{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:420px}
+.peach{width:190px;height:190px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both,bob 2.6s ease-in-out .7s infinite}
+@keyframes pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(2deg)}}
+.peach .tw{animation:tw 1.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.peach .tw:nth-of-type(2){animation-delay:.35s}.peach .tw:nth-of-type(3){animation-delay:.7s}.peach .tw:nth-of-type(4){animation-delay:1.05s}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.cele .num{font-size:110px;font-weight:900;line-height:1;letter-spacing:-4px;margin-top:6px;background:linear-gradient(180deg,#F49A77,#C8603F);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .6s .15s cubic-bezier(.2,1.6,.4,1) both}
+.cele h2{display:block;font-size:30px;font-weight:900;margin:10px 0 8px;letter-spacing:-.8px;color:var(--ink);text-align:center}
+.cele .msg{font-size:15.5px;color:var(--sub);font-weight:600;text-align:center;line-height:1.5;min-height:46px}
+.week{display:flex;justify-content:space-between;width:100%;margin-top:26px}
+.week .wd{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1}
+.week .wd span{font-size:14px;color:var(--sub);font-weight:700}
+.week .wd.t span{color:var(--ink);font-weight:900}
+.week .ck{width:40px;height:40px;border-radius:50%;border:2.5px solid #EFE2D6;display:flex;align-items:center;justify-content:center}
+.week .ck.on{border:0;background:linear-gradient(135deg,#FFC6AB,#F08E68);box-shadow:0 4px 10px rgba(238,138,99,.3)}
+.week .ck.on svg{width:20px;height:20px}
+.week .ck.on.new{animation:pop .5s .5s cubic-bezier(.2,1.6,.4,1) both}
+.week .dot{width:6px;height:6px;border-radius:50%;background:transparent}
+.week .wd.t .dot{background:var(--peach-d)}
+.cele .go{width:100%;max-width:420px;height:58px;border-radius:999px;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(135deg,#FFC3A6,#EE8A63);box-shadow:0 10px 22px rgba(238,138,99,.32)}
+.conf{position:absolute;z-index:0;top:-20px;width:9px;height:14px;border-radius:3px;opacity:.9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
 </style>
 </head>
 <body>
@@ -149,6 +176,39 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:600}
 </div>
 
 <div class="bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="cele" id="cele" role="dialog" aria-modal="true" aria-label="연속 달성">
+  <button class="x" id="celeX" aria-label="닫기">×</button>
+  <div class="stage">
+    <svg class="peach" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="pb" cx="38%" cy="35%" r="75%"><stop offset="0" stop-color="#FFE1CF"/><stop offset=".55" stop-color="#FFB592"/><stop offset="1" stop-color="#F2825E"/></radialGradient>
+        <linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE5C6"/><stop offset="1" stop-color="#7CC394"/></linearGradient>
+      </defs>
+      <path class="tw" d="M28 50l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFC9A8"/>
+      <path class="tw" d="M172 64l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#F7A27F"/>
+      <path class="tw" d="M20 150l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F7A27F"/>
+      <path class="tw" d="M180 140l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFC9A8"/>
+      <path d="M100 64 C 72 34, 30 54, 32 106 C 34 156, 72 186, 100 186 C 128 186, 166 156, 168 106 C 170 54, 128 34, 100 64 Z" fill="url(#pb)"/>
+      <path d="M100 66 C 95 74, 94 82, 96 90" stroke="#E9785A" stroke-width="3" stroke-linecap="round" fill="none" opacity=".35"/>
+      <path d="M101 62 C 101 50, 104 42, 109 36" stroke="#9A6B4C" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M106 40 C 118 18, 146 14, 160 24 C 148 46, 124 52, 106 40 Z" fill="url(#lf)"/>
+      <path d="M112 38 C 126 32, 140 28, 152 26" stroke="#6BAE82" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>
+      <ellipse cx="74" cy="111" rx="14" ry="15" fill="#fff"/>
+      <ellipse cx="126" cy="111" rx="14" ry="15" fill="#fff"/>
+      <circle cx="76" cy="113" r="8" fill="#4A3126"/><circle cx="124" cy="113" r="8" fill="#4A3126"/>
+      <circle cx="79" cy="109" r="3" fill="#fff"/><circle cx="127" cy="109" r="3" fill="#fff"/>
+      <ellipse cx="56" cy="136" rx="11" ry="7" fill="#FF7F7A" opacity=".45"/>
+      <ellipse cx="144" cy="136" rx="11" ry="7" fill="#FF7F7A" opacity=".45"/>
+      <path d="M85 131 Q100 156 115 131 Q100 136 85 131 Z" fill="#8E3B2C"/>
+      <path d="M92 143 Q100 152 108 143 Q100 139 92 143 Z" fill="#FF8C86"/>
+    </svg>
+    <div class="num" id="celeNum">1</div>
+    <h2 id="celeTitle">연속 달성!</h2>
+    <div class="msg" id="celeMsg"></div>
+    <div class="week" id="celeWeek"></div>
+  </div>
+  <button class="go" id="celeGo">좋아요! 🍑</button>
+</div>
 <div class="toast" id="toast"></div>
 <div class="load" id="load">저장 중…</div>
 
@@ -221,7 +281,7 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:600}
       .catch(function () { toast('연결이 불안정해요. 잠시 후 다시 시도해 주세요.'); haptic('error'); return { ok: false }; })
       .finally(function () { setLoad(false); });
     function handle(j) {
-      if (j.state) { S = j.state; renderAll(); }
+      if (j.state) { S = j.state; renderAll(); maybeCelebrate(); }
       if (!j.ok) { toast(j.err || '문제가 생겼어요.'); haptic('error'); }
       else if (a !== 'state') haptic('success');
       return j;
@@ -457,6 +517,64 @@ h2 small{font-size:11.5px;color:var(--sub);font-weight:600}
     if (t.id === 'nextM') { vm.setMonth(vm.getMonth() + 1); renderAll(); return; }
     if (t.id === 'sheetBtn') { if (S.sheetUrl) { if (tg && tg.openLink) tg.openLink(S.sheetUrl); else window.open(S.sheetUrl, '_blank'); } }
   });
+
+  /* ---------- 🍑 연속 달성 축하 ---------- */
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+    return null;
+  }
+  function celeMsg(n) {
+    if (n === 1) return '첫 복숭아가 익었어요!<br>내일도 이어가 볼까요?';
+    if (n <= 3) return n + '일째 리듬이 생기고 있어요.<br>이대로만 가요!';
+    if (n < 7) return n + '일째 달콤하게 이어가는 중!<br>스스로 칭찬해 줘요 🫶';
+    if (n === 7) return '일주일 연속 달성!<br>진짜 대단해요 🎉';
+    if (n % 7 === 0) return (n / 7) + '주 연속이에요!<br>이제 완전히 습관이 됐어요.';
+    return n + '일 연속! 꾸준함이 제일 멋져요.<br>오늘도 수고했어요 🍑';
+  }
+  var CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function showCele(n) {
+    var okDays = {};
+    S.records.forEach(function (r) { if (ok(r)) okDays[dk(r.e)] = 1; });
+    var now = new Date(), sun = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()), h = '';
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + i), k = dk(d.getTime()), isT = k === dk(now.getTime());
+      h += '<div class="wd' + (isT ? ' t' : '') + '"><span>' + WD[i] + '</span><div class="ck' + (okDays[k] ? ' on' + (isT ? ' new' : '') : '') + '">' + (okDays[k] ? CK : '') + '</div><i class="dot"></i></div>';
+    }
+    $('celeWeek').innerHTML = h;
+    $('celeNum').textContent = n;
+    $('celeTitle').textContent = n >= 7 && n % 7 === 0 ? (n / 7) + '주 연속 달성!' : '일일 연속 달성!';
+    $('celeMsg').innerHTML = celeMsg(n);
+    var c = $('cele');
+    Array.prototype.forEach.call(c.querySelectorAll('.conf'), function (el) { el.remove(); });
+    var cols = ['#FFC6AB', '#F29572', '#FFE1CF', '#BFE5C6', '#FFD9A8'];
+    for (var j = 0; j < 26; j++) {
+      var f = document.createElement('i');
+      f.className = 'conf';
+      f.style.left = Math.random() * 100 + '%';
+      f.style.background = cols[j % cols.length];
+      f.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+      f.style.animationDelay = (Math.random() * .6) + 's';
+      f.style.transform = 'rotate(' + Math.random() * 180 + 'deg)';
+      c.appendChild(f);
+    }
+    c.classList.add('show');
+    haptic('success');
+  }
+  function hideCele() { $('cele').classList.remove('show'); }
+  $('celeX').onclick = hideCele;
+  $('celeGo').onclick = function () { haptic('light'); hideCele(); };
+  /** 오늘 목표를 달성해서 연속 기록이 생겼으면 하루 한 번 축하 */
+  function maybeCelebrate() {
+    if (!S || !S.stats || !S.stats.streak) return;
+    var today = dk(Date.now());
+    var doneToday = S.records.some(function (r) { return ok(r) && dk(r.e) === today; });
+    if (!doneToday) return;
+    var key = today + ':' + S.stats.streak;
+    if (store('dansik_cele') === key) return;
+    store('dansik_cele', key);
+    showCele(S.stats.streak);
+  }
+  if (DEMO) window.__cele = function (n) { showCele(n); };
 
   var toastT;
   function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 2600); }
