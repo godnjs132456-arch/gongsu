@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>미미 메모장</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#FFF8E7;--card:#FFFDF7;--ink:#4E4160;--sub:#A497B5;--line:#F1E7D3;
+  --lav:#B9A6DB;--lav-d:#8E72C8;--lav-s:#F1EAFB;--yel:#FFE59A;--yel-s:#FFF4CC;
+  --shadow:0 2px 10px rgba(142,114,200,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0}
+input,textarea{font-family:inherit;color:var(--ink)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 110px}
+
+/* 머리 */
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 12px}
+.title{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.title .h{color:var(--lav-d)}
+.title small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:2px;letter-spacing:0}
+.deco{font-size:22px}
+
+/* 검색 */
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 12px;height:44px;box-shadow:var(--shadow)}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:15px;height:100%}
+.search .x{font-size:16px;color:var(--sub);display:none}
+.search.on .x{display:block}
+
+/* 카테고리 칩 */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 13px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip.on{background:var(--lav-d);border-color:var(--lav-d);color:#fff}
+.chip.add{color:var(--lav-d);border-style:dashed}
+
+/* 도구줄 */
+.tools{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 6px}
+.count{font-size:12px;color:var(--sub);font-weight:600}
+.seg{display:flex;background:var(--lav-s);border-radius:12px;padding:3px;gap:2px}
+.seg button{height:28px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:700;color:var(--lav-d)}
+.seg button.on{background:#fff;box-shadow:0 1px 4px rgba(142,114,200,.18)}
+.tools .r{display:flex;gap:6px}
+
+/* 날짜 묶음 */
+.sec{font-size:12px;font-weight:800;color:var(--lav-d);margin:16px 4px 8px;display:flex;align-items:center;gap:6px}
+.sec::after{content:"";flex:1;height:1.5px;background:var(--line);border-radius:2px}
+.sec.pin{color:#C99A12}
+
+/* 한 줄 보기 */
+.rows{display:flex;flex-direction:column;gap:7px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px 13px;box-shadow:var(--shadow);text-align:left;width:100%;border:1.5px solid transparent}
+.row.pinned{background:var(--yel-s);border-color:#FBE6A6}
+.row .cbar{width:4px;align-self:stretch;border-radius:3px;flex:none}
+.row .txt{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .when{flex:none;font-size:11.5px;color:var(--sub);font-weight:600}
+
+/* 바둑판 보기 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1/1;background:var(--card);border-radius:16px;padding:10px 10px 8px;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;overflow:hidden;border:1.5px solid transparent}
+.tile.pinned{background:var(--yel-s);border-color:#FBE6A6}
+.tile .cbar{position:absolute;left:0;top:0;right:0;height:4px}
+.tile .txt{flex:1;font-size:12.5px;line-height:1.38;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;margin-top:2px}
+.tile .when{font-size:10.5px;color:var(--sub);font-weight:600;margin-top:4px;display:flex;justify-content:space-between}
+.pinmark{font-size:11px}
+mark{background:var(--yel);color:inherit;border-radius:4px;padding:0 1px}
+
+/* 빈 화면·로딩 */
+.empty{text-align:center;color:var(--sub);padding:60px 10px;font-size:14px;line-height:1.7}
+.empty .big{font-size:42px;display:block;margin-bottom:6px}
+.skel{height:46px;border-radius:14px;background:linear-gradient(90deg,#fbf2df 25%,#fff8ea 50%,#fbf2df 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:7px}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* 새 메모 버튼 */
+.fab{position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:22px;background:var(--lav-d);color:#fff;font-size:30px;font-weight:300;box-shadow:0 6px 18px rgba(142,114,200,.4);display:flex;align-items:center;justify-content:center;z-index:5}
+.fab:active{transform:scale(.94)}
+
+/* 아래에서 올라오는 창 */
+.dim{position:fixed;inset:0;background:rgba(78,65,96,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.3,1);z-index:11;max-height:88vh;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#E8DCC6;margin:0 auto 10px}
+.sheet h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.sheet h3 .close{font-size:20px;color:var(--sub);padding:4px}
+.meta{font-size:12px;color:var(--sub);font-weight:600;line-height:1.6;margin-bottom:10px}
+.body{flex:1;overflow:auto;background:var(--card);border-radius:16px;padding:14px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-all;min-height:120px;box-shadow:var(--shadow)}
+textarea.edit{width:100%;min-height:170px;max-height:46vh;resize:none;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:14px;font-size:15.5px;line-height:1.6;outline:0}
+textarea.edit:focus{border-color:var(--lav)}
+.catpick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.catpick .chip{height:30px;font-size:12.5px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:48px;border-radius:15px;font-size:15px;font-weight:800;background:var(--lav-s);color:var(--lav-d)}
+.btn.main{background:var(--lav-d);color:#fff}
+.btn.warn{background:#FCE8EC;color:#D0577A}
+.btn.pin{background:var(--yel-s);color:#B8860B}
+.btn:disabled{opacity:.5}
+.catlist{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;max-height:40vh;overflow:auto}
+.catitem{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:13px;padding:11px 12px;font-weight:700;font-size:14px}
+.catitem .dot{width:12px;height:12px;border-radius:50%}
+.catitem span.n{flex:1}
+.catitem .del{color:#D0577A;font-size:13px;font-weight:700}
+.addcat{display:flex;gap:8px}
+.addcat input{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:15px;outline:0}
+.addcat .btn{flex:none;width:76px;height:46px}
+
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:14px;opacity:0;transition:.2s;z-index:20;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:.94;transform:translate(-50%,0)}
+.confirm{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(78,65,96,.3)}
+.confirm.on{display:flex}
+.confirm .box{background:var(--bg);border-radius:20px;padding:20px 18px 16px;width:min(86vw,320px);text-align:center}
+.confirm p{margin:0 0 14px;font-size:15px;font-weight:700;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="title"><span class="h">♡</span> 미미 메모장<small id="sub">불러오는 중…</small></div>
+    <div class="deco">🌷</div>
+  </div>
+
+  <div class="search" id="searchBox">
+    <span>🔍</span>
+    <input id="q" type="search" placeholder="메모 찾기 (띄어쓰기 상관없어요)" autocomplete="off">
+    <button class="x" id="qx" aria-label="지우기">✕</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="tools">
+    <span class="count" id="count"></span>
+    <div class="r">
+      <div class="seg" id="sortSeg"><button data-v="new">최신순</button><button data-v="old">오래된순</button></div>
+      <div class="seg" id="viewSeg"><button data-v="list" aria-label="한 줄 보기">☰</button><button data-v="grid" aria-label="바둑판 보기">▦</button></div>
+    </div>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<button class="fab" id="fab" aria-label="새 메모">＋</button>
+
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<div class="confirm" id="confirm"><div class="box"><p id="cfText"></p><div class="btns"><button class="btn" id="cfNo">아니요</button><button class="btn warn" id="cfYes">지울게요</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#FFF8E7'); tg.setBackgroundColor('#FFF8E7'); } catch(e){} }
+const haptic = t => { try { tg && tg.HapticFeedback && (t==='ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred('light')); } catch(e){} };
+
+// 연결 정보: 데이 봇이 버튼 주소 뒤(#)에 붙여줌 → 저장소에는 없음
+const H = new URLSearchParams(location.hash.slice(1));
+const API = H.get('api'), KEY = H.get('k');
+const DEMO = /demo=1/.test(location.search) || !API || !KEY;
+
+const COLORS = ['#B9A6DB','#F7C873','#9ED3C2','#F4A9B8','#9CC3EE','#F6B98A','#C5D88A','#D7A6D6'];
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ return localStorage.getItem('memo_'+k) || d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('memo_'+k,v); }catch(e){} } };
+
+let memos = [], cats = [], loaded = false;
+let st = { q:'', cat:'*', sort: store.get('sort','new'), view: store.get('view','grid') };
+
+/* ---------- 서버 ---------- */
+async function api(action, data){
+  if (DEMO) return demoApi(action, data||{});
+  const url = API + '?api=memo&key=' + encodeURIComponent(KEY);
+  const r = action === 'list'
+    ? await fetch(url + '&action=list&t=' + Date.now())
+    : await fetch(url, { method:'POST', body: JSON.stringify(Object.assign({ action }, data||{})) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '실패');
+  return j;
+}
+// 미리보기용 가짜 데이터 (?demo=1)
+let demoDb = null;
+function demoApi(action, d){
+  if (!demoDb) {
+    const now = Date.now(), D = 864e5;
+    const s = [['학원 상담 예약하기 (국비 되는지 물어보기)','공부'],['집 계약 확인하기','집'],['장보기: 계란, 두부, 바나나','돈'],['매달 15일 적금 넣기','돈'],['안 쓰는 물건 중고로 팔기','돈'],['물 2.5L 마시기 ✨',''],['이사 자금 목표 정하기','집'],['책 메모: 수면이 제일 중요','공부'],['내일 안전화 챙기기',''],['택배 반품하기',''],['치과 10일 3시','']];
+    demoDb = { seq: s.length, cats:['공부','돈','집'], memos: s.map((x,i)=>({ id:i+1, t:x[0], g:x[1], c: now - (s.length-i)*D*0.7, u: i===1? now - D*0.2 : 0, p: i===2||i===6 ? 1 : 0 })) };
+  }
+  const db = demoDb, f = id => db.memos.find(m=>m.id===id);
+  return new Promise(res => setTimeout(()=>{
+    if (action==='list') return res({ ok:true, memos: db.memos.slice(), cats: db.cats.slice() });
+    if (action==='add') { const m={id:++db.seq,t:d.text,g:d.cat||'',c:Date.now(),u:0,p:0}; db.memos.push(m); return res({ok:true,memo:m}); }
+    if (action==='cats') { db.cats=d.cats; if(d.removed) db.memos.forEach(m=>{ if(m.g===d.removed) m.g=''; }); return res({ok:true,cats:db.cats}); }
+    const m=f(d.id);
+    if (action==='del') { db.memos=db.memos.filter(x=>x.id!==d.id); return res({ok:true}); }
+    if (action==='pin') m.p=d.pin?1:0;
+    if (action==='cat') m.g=d.cat||'';
+    if (action==='edit') { m.t=d.text; m.u=Date.now(); if(d.cat!==undefined) m.g=d.cat||''; }
+    res({ok:true,memo:Object.assign({},m)});
+  }, 120));
+}
+
+/* ---------- 도우미 ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD = ['일','월','화','수','목','금','토'];
+const pad = n => ('0'+n).slice(-2);
+function dayKey(ms){ const d=new Date(ms); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function dayLabel(ms){
+  const d=new Date(ms), t=new Date(); const k=dayKey(ms);
+  if (k===dayKey(t.getTime())) return '오늘 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  if (k===dayKey(t.getTime()-864e5)) return '어제 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  return (d.getFullYear()!==t.getFullYear()? d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')';
+}
+function hm(ms){ const d=new Date(ms); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function full(ms){ const d=new Date(ms); return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+' ('+WD[d.getDay()]+') '+hm(ms); }
+function shortDate(ms){ const d=new Date(ms); return dayKey(ms)===dayKey(Date.now()) ? hm(ms) : (d.getMonth()+1)+'/'+d.getDate(); }
+const catColor = g => g && cats.indexOf(g)>=0 ? COLORS[cats.indexOf(g)%COLORS.length] : (g ? '#C9BEDB' : 'transparent');
+const norm = s => String(s).replace(/\s+/g,'').toLowerCase();
+
+// 띄어쓰기 무시하고 찾은 부분 <mark>
+function highlight(text, q){
+  const t = String(text);
+  if (!q) return esc(t);
+  const map=[]; let flat='';
+  for (let i=0;i<t.length;i++) if(!/\s/.test(t[i])){ map.push(i); flat+=t[i].toLowerCase(); }
+  let out='', last=0, from=0, at;
+  while ((at = flat.indexOf(q, from)) >= 0) {
+    const s0=map[at], s1=map[at+q.length-1]+1;
+    out += esc(t.slice(last,s0)) + '<mark>' + esc(t.slice(s0,s1)) + '</mark>';
+    last=s1; from=at+q.length;
+  }
+  return out + esc(t.slice(last));
+}
+
+let toastT;
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),1600); }
+
+/* ---------- 그리기 ---------- */
+function renderChips(){
+  const pinN = memos.filter(m=>m.p).length;
+  let h = `<button class="chip ${st.cat==='*'?'on':''}" data-c="*">전체 ${memos.length}</button>`;
+  if (pinN) h += `<button class="chip ${st.cat==='📌'?'on':''}" data-c="📌">📌 고정 ${pinN}</button>`;
+  cats.forEach(c => {
+    const n = memos.filter(m=>m.g===c).length;
+    h += `<button class="chip ${st.cat===c?'on':''}" data-c="${esc(c)}"><span class="dot" style="background:${catColor(c)}"></span>${esc(c)} ${n}</button>`;
+  });
+  const none = memos.filter(m=>!m.g).length;
+  if (cats.length && none) h += `<button class="chip ${st.cat===''?'on':''}" data-c="">분류 없음 ${none}</button>`;
+  h += `<button class="chip add" id="manageCats">＋ 카테고리</button>`;
+  $('chips').innerHTML = h;
+  $('chips').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.cat = b.dataset.c; haptic(); render(); });
+  $('manageCats').onclick = openCats;
+}
+
+function cardHtml(m){
+  const q = norm(st.q);
+  const first = st.view==='list' ? String(m.t).split('\n').find(l=>l.trim()) || m.t : m.t;
+  const txt = highlight(first, q);
+  const bar = `<span class="cbar" style="background:${catColor(m.g)}"></span>`;
+  if (st.view==='list') return `<button class="row ${m.p?'pinned':''}" data-id="${m.id}">${bar}<span class="txt">${m.p?'📌 ':''}${txt}</span><span class="when">${shortDate(m.c)}</span></button>`;
+  return `<button class="tile ${m.p?'pinned':''}" data-id="${m.id}">${bar}<span class="txt">${txt}</span><span class="when"><span>${shortDate(m.c)}${m.u?' ✎':''}</span><span class="pinmark">${m.p?'📌':''}</span></span></button>`;
+}
+
+function render(){
+  renderChips();
+  const box = $('list');
+  if (!loaded) { box.innerHTML = '<div class="skel"></div>'.repeat(6); return; }
+  const q = norm(st.q);
+  let list = memos.filter(m =>
+    (st.cat==='*' || (st.cat==='📌' ? m.p : (m.g||'')===st.cat)) &&
+    (!q || norm(m.t).indexOf(q) >= 0));
+  list.sort((a,b) => st.sort==='new' ? b.c-a.c : a.c-b.c);
+  $('count').textContent = (q ? '찾은 메모 ' : '메모 ') + list.length + '개';
+  $('sub').textContent = DEMO ? '미리보기 (가짜 메모)' : '데이랑 연결됨 · 메모 ' + memos.length + '개';
+  if (!list.length) {
+    box.innerHTML = q ? `<div class="empty"><span class="big">🔍</span>"${esc(st.q)}" 들어간 메모가 없어요</div>`
+      : `<div class="empty"><span class="big">🌷</span>아직 메모가 없어요<br>오른쪽 아래 ＋ 를 눌러 써 보세요</div>`;
+    return;
+  }
+  const wrapCls = st.view==='list' ? 'rows' : 'grid';
+  let h = '';
+  // 고정 메모는 맨 위 (📌 칩을 고른 경우엔 그대로)
+  const pinned = st.cat==='📌' ? [] : list.filter(m=>m.p);
+  const rest = st.cat==='📌' ? list : list.filter(m=>!m.p);
+  if (pinned.length) h += `<div class="sec pin">📌 고정</div><div class="${wrapCls}">${pinned.map(cardHtml).join('')}</div>`;
+  if (st.view==='grid') {
+    // 바둑판: 날짜로 끊지 않고 꽉 채워서 (한 화면에 12개쯤), 날짜는 칸마다 표시
+    if (rest.length) h += (pinned.length ? `<div class="sec">${st.sort==='new'?'최신순':'오래된순'}</div>` : '') + `<div class="grid">${rest.map(cardHtml).join('')}</div>`;
+  } else {
+    let cur = null, group = [];
+    const flush = () => { if (group.length) h += `<div class="sec">${dayLabel(group[0].c)}</div><div class="${wrapCls}">${group.map(cardHtml).join('')}</div>`; group=[]; };
+    rest.forEach(m => { const k=dayKey(m.c); if (k!==cur){ flush(); cur=k; } group.push(m); });
+    flush();
+  }
+  box.innerHTML = h;
+  box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openView(+b.dataset.id));
+  document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===st.sort));
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===st.view));
+}
+
+/* ---------- 아래 창 ---------- */
+let sheetOpen = false;
+function openSheet(html){
+  $('sheetIn').innerHTML = html; $('sheet').classList.add('on'); $('dim').classList.add('on'); sheetOpen = true;
+  if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch(e){} }
+  const c = $('sheetIn').querySelector('.close'); if (c) c.onclick = closeSheet;
+}
+function closeSheet(){
+  $('sheet').classList.remove('on'); $('dim').classList.remove('on'); sheetOpen = false;
+  if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch(e){} }
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+}
+$('dim').onclick = closeSheet;
+if (tg && tg.BackButton) tg.BackButton.onClick(closeSheet);
+
+function catPicker(sel){
+  if (!cats.length) return '';
+  return `<div class="catpick" id="catPick"><button class="chip ${!sel?'on':''}" data-g="">분류 없음</button>` +
+    cats.map(c=>`<button class="chip ${sel===c?'on':''}" data-g="${esc(c)}"><span class="dot" style="background:${catColor(c)}"></span>${esc(c)}</button>`).join('') + '</div>';
+}
+function bindPicker(state){
+  const p = $('catPick'); if (!p) return;
+  p.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { state.g = b.dataset.g; p.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b)); haptic(); });
+}
+
+function openView(id){
+  const m = memos.find(x=>x.id===id); if (!m) return;
+  haptic();
+  openSheet(`<h3><span>${m.g?`<span style="color:${catColor(m.g)}">●</span> ${esc(m.g)}`:'메모'} <span style="color:var(--sub);font-size:13px">#${m.id}</span></span><button class="close">✕</button></h3>
+    <div class="meta">✍️ ${full(m.c)} 작성${m.u?`<br>✏️ ${full(m.u)} 수정`:''}</div>
+    <div class="body">${highlight(m.t, norm(st.q))}</div>
+    <div class="btns"><button class="btn pin" id="bPin">${m.p?'📌 고정 해제':'📌 고정'}</button><button class="btn" id="bEdit">✏️ 수정</button><button class="btn warn" id="bDel">🗑</button></div>`);
+  $('bEdit').onclick = () => openEdit(m);
+  $('bPin').onclick = async () => {
+    const was = m.p; m.p = was?0:1; render(); closeSheet(); haptic('ok'); toast(m.p?'📌 맨 위에 고정했어요':'고정을 풀었어요');
+    try { await api('pin', { id:m.id, pin:m.p }); } catch(e){ m.p = was; render(); toast('저장 못 했어요. 다시 해 주세요'); }
+  };
+  $('bDel').onclick = () => ask('이 메모를 지울까요?<br><span style="font-size:13px;color:var(--sub)">지우면 되돌릴 수 없어요</span>', async () => {
+    const i = memos.indexOf(m); memos.splice(i,1); render(); closeSheet(); toast('🗑 지웠어요');
+    try { await api('del', { id:m.id }); } catch(e){ memos.splice(i,0,m); render(); toast('지우지 못했어요. 다시 해 주세요'); }
+  });
+}
+
+function openEdit(m){
+  const isNew = !m;
+  const state = { g: isNew ? (cats.indexOf(st.cat)>=0 ? st.cat : '') : (m.g||'') };
+  openSheet(`<h3><span>${isNew?'🌷 새 메모':'✏️ 메모 수정'}</span><button class="close">✕</button></h3>
+    <textarea class="edit" id="ed" placeholder="생각난 걸 적어 두세요…">${isNew?'':esc(m.t)}</textarea>
+    ${catPicker(state.g)}
+    <div class="btns"><button class="btn main" id="bSave">저장</button></div>`);
+  bindPicker(state);
+  const ed = $('ed'); setTimeout(()=>{ ed.focus(); if(!isNew) ed.setSelectionRange(ed.value.length, ed.value.length); }, 260);
+  $('bSave').onclick = async () => {
+    const t = ed.value.trim();
+    if (!t) { toast('내용을 써 주세요'); return; }
+    const b = $('bSave'); b.disabled = true; b.textContent = '저장 중…';
+    try {
+      if (isNew) {
+        const r = await api('add', { text:t, cat: state.g });
+        memos.push(r.memo); toast('🌷 저장했어요');
+      } else {
+        const r = await api('edit', { id:m.id, text:t, cat: state.g });
+        Object.assign(m, r.memo); toast('✏️ 고쳤어요');
+      }
+      haptic('ok'); closeSheet(); render();
+    } catch(e){ b.disabled = false; b.textContent = '저장'; toast('저장 못 했어요: ' + e.message); }
+  };
+}
+
+function openCats(){
+  const draw = () => {
+    openSheet(`<h3><span>🏷 카테고리</span><button class="close">✕</button></h3>
+      <div class="catlist">${cats.length ? cats.map((c,i)=>`<div class="catitem"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><span class="n">${esc(c)}</span><span style="font-size:12px;color:var(--sub)">${memos.filter(m=>m.g===c).length}개</span><button class="del" data-i="${i}">삭제</button></div>`).join('') : '<div class="empty" style="padding:20px">카테고리가 아직 없어요<br>예) 공부 · 돈 · 집 · 건강</div>'}</div>
+      <div class="addcat"><input id="newCat" maxlength="12" placeholder="새 카테고리 이름"><button class="btn main" id="bAddCat">추가</button></div>`);
+    $('sheetIn').querySelectorAll('.del').forEach(b => b.onclick = () => {
+      const c = cats[+b.dataset.i];
+      ask(`"${esc(c)}" 카테고리를 지울까요?<br><span style="font-size:13px;color:var(--sub)">메모는 남고 '분류 없음'이 돼요</span>`, async () => {
+        const prev = cats.slice(); cats = cats.filter(x=>x!==c); memos.forEach(m=>{ if(m.g===c) m.g=''; });
+        if (st.cat===c) st.cat='*';
+        render(); draw();
+        try { await api('cats', { cats, removed:c }); } catch(e){ cats = prev; render(); draw(); toast('저장 못 했어요'); }
+      });
+    });
+    const add = async () => {
+      const v = $('newCat').value.replace(/\s+/g,' ').trim().slice(0,12);
+      if (!v) return; if (cats.indexOf(v)>=0) { toast('이미 있어요'); return; }
+      cats.push(v); render(); draw(); haptic('ok');
+      try { await api('cats', { cats }); } catch(e){ cats = cats.filter(x=>x!==v); render(); draw(); toast('저장 못 했어요'); }
+    };
+    $('bAddCat').onclick = add;
+    $('newCat').onkeydown = e => { if (e.key==='Enter') add(); };
+  };
+  draw();
+}
+
+let cfFn = null;
+function ask(html, fn){ $('cfText').innerHTML = html; cfFn = fn; $('confirm').classList.add('on'); }
+$('cfNo').onclick = () => $('confirm').classList.remove('on');
+$('cfYes').onclick = () => { $('confirm').classList.remove('on'); cfFn && cfFn(); };
+
+/* ---------- 이벤트 ---------- */
+$('fab').onclick = () => { haptic(); openEdit(null); };
+$('q').oninput = e => { st.q = e.target.value; $('searchBox').classList.toggle('on', !!st.q); render(); };
+$('qx').onclick = () => { $('q').value=''; st.q=''; $('searchBox').classList.remove('on'); render(); };
+document.querySelectorAll('#sortSeg button').forEach(b => b.onclick = () => { st.sort=b.dataset.v; store.set('sort',st.sort); haptic(); render(); });
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => { st.view=b.dataset.v; store.set('view',st.view); haptic(); render(); });
+
+/* ---------- 시작 ---------- */
+async function load(){
+  render();
+  try {
+    const j = await api('list');
+    memos = j.memos || []; cats = j.cats || []; loaded = true;
+    // 메모에 쓰였는데 목록에 없는 카테고리도 보이게
+    memos.forEach(m => { if (m.g && cats.indexOf(m.g)<0) cats.push(m.g); });
+    render();
+  } catch(e){
+    loaded = true; render();
+    $('list').innerHTML = `<div class="empty"><span class="big">😥</span>메모를 못 불러왔어요<br><span style="font-size:12px">${esc(e.message)}</span><br><br><button class="btn" style="width:auto;padding:0 18px" onclick="location.reload()">다시 불러오기</button></div>`;
+  }
+}
+load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && loaded && !sheetOpen) api('list').then(j=>{ memos=j.memos||memos; cats=j.cats||cats; render(); }).catch(()=>{}); });
+})();
+</script>
+</body>
+</html>
