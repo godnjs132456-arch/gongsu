@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF1F6">
+<title>데이 ♡</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --paper:#FFF4F8; --grid:#F8D7E4; --card:#FFFDF8; --ink:#4E4160; --sub:#A99BBB; --line:#F3E6EC;
+  --lav:#B9A6DB; --lav-d:#8E72C8; --lav-s:#F2ECFC; --pink:#F4A6C0; --pink-d:#E57FA3; --pink-s:#FDE8F0;
+  --yel:#FFE08A; --yel-s:#FFF5CF; --shadow:0 3px 14px rgba(229,127,163,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;background-attachment:fixed;
+}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0}
+input{font-family:inherit;color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom))}
+
+/* 머리 */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:4px 2px 12px}
+.hello{font-size:13px;font-weight:700;color:var(--pink-d);letter-spacing:.2px}
+.date{font-size:25px;font-weight:800;letter-spacing:-.6px;line-height:1.2;margin-top:2px}
+.date .spark{color:#F2C94C;font-size:20px;margin-left:3px}
+.money{flex:none;text-align:right;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:7px 11px 6px;box-shadow:var(--shadow);min-width:96px}
+.money .l{font-size:10.5px;font-weight:700;color:var(--sub)}
+.money .v{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.money .m{font-size:10.5px;font-weight:600;color:var(--sub);margin-top:1px}
+.money{position:relative}
+.money .b{position:absolute;right:0;top:calc(100% + 6px);width:190px;z-index:4;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px 10px;font-size:11.5px;font-weight:700;color:var(--pink-d);line-height:1.45;display:none}
+.money.open .b{display:block}
+.wx{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);background:rgba(255,253,248,.85);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px}
+.wx .e{font-size:18px}.wx .s{color:var(--sub);font-weight:600;margin-left:auto;font-size:11.5px}
+
+/* 카드 */
+.card{position:relative;background:var(--card);border-radius:24px;padding:18px 16px 14px;margin-bottom:16px;box-shadow:var(--shadow);border:1.5px solid #FBEFF3}
+.card::before{content:"";position:absolute;top:-9px;left:50%;width:74px;height:18px;margin-left:-37px;border-radius:3px;transform:rotate(-2deg);opacity:.85}
+.card.cal::before{background:repeating-linear-gradient(45deg,#FFE7A3 0 7px,#FFF1C9 7px 14px)}
+.card.todo::before{background:repeating-linear-gradient(45deg,#E3D6F7 0 7px,#F1EAFB 7px 14px)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ch h2{margin:0;font-size:16px;font-weight:800;color:var(--lav-d);display:flex;align-items:center;gap:6px}
+.ch h2 small{font-size:12px;font-weight:700;color:var(--sub)}
+.nav{display:flex;align-items:center;gap:2px}
+.nav button{width:32px;height:32px;border-radius:11px;font-size:17px;color:var(--lav-d);font-weight:800}
+.nav button:active{background:var(--lav-s)}
+.nav .ym{font-size:14px;font-weight:800;min-width:92px;text-align:center}
+
+/* 달력 */
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dow div{font-size:11px;font-weight:800;color:var(--sub);padding:2px 0 6px}
+.dow div:first-child{color:var(--pink-d)}.dow div:last-child{color:#7FA6E0}
+.day{position:relative;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;border-radius:13px;font-size:14px;font-weight:700}
+.day.out{color:#D9CFE3}
+.day.sun{color:var(--pink-d)}.day.sat{color:#7FA6E0}
+.day .n{width:28px;height:28px;line-height:28px;border-radius:50%}
+.day.today .n{background:var(--yel);color:var(--ink)}
+.day.sel{background:var(--lav-s)}
+.day.sel .n{box-shadow:0 0 0 2px var(--lav) inset}
+.dots{display:flex;gap:2px;height:6px;margin-top:2px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--pink)}
+.daylist{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:10px}
+.dl-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px}
+.dl-h .add{font-size:12.5px;font-weight:800;color:var(--lav-d);background:var(--lav-s);border-radius:10px;padding:6px 10px}
+.ev{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:14px}
+.ev .t{flex:none;font-size:12px;font-weight:800;color:var(--lav-d);background:var(--lav-s);border-radius:8px;padding:3px 7px;min-width:48px;text-align:center}
+.ev.work .t{background:#F3F0F5;color:var(--sub)}.ev.work .x{visibility:hidden}
+.ev .tx{flex:1;min-width:0;word-break:break-all}
+.ev.work .tx{color:var(--sub)}
+.ev .x{flex:none;width:28px;height:28px;border-radius:9px;color:#D8A9BC;font-size:15px}
+.none{font-size:13px;color:var(--sub);padding:6px 4px}
+.form{display:none;gap:6px;margin-top:8px}
+.form.on{display:flex}
+.form input{height:42px;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:0 10px;font-size:14.5px;outline:0;min-width:0}
+.form input:focus{border-color:var(--lav)}
+.form input[type=time]{flex:none;width:104px}
+.form input.ti{flex:1}
+.form button{flex:none;height:42px;padding:0 14px;border-radius:13px;background:var(--lav-d);color:#fff;font-weight:800;font-size:14px}
+
+/* 할 일 */
+.ti-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-radius:14px}
+.ti-row + .ti-row{border-top:1px solid var(--line)}
+.cb{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--pink);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:900;transition:transform .12s}
+.cb:active{transform:scale(.88)}
+.ti-row.done .cb{background:var(--lav);border-color:var(--lav)}
+.ti-row .tx{flex:1;min-width:0;font-size:15px;line-height:1.4;word-break:break-all}
+.ti-row.done .tx{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--pink)}
+.pn{flex:none;font-size:10.5px;font-weight:800;color:#C98A2E;background:var(--yel-s);border-radius:8px;padding:3px 6px}
+.more{flex:none;width:30px;height:30px;border-radius:10px;color:var(--sub);font-size:18px;font-weight:900;letter-spacing:1px}
+.acts{display:none;gap:6px;padding:0 4px 8px 40px}
+.acts.on{display:flex}
+.acts button{height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:800;background:var(--lav-s);color:var(--lav-d)}
+.acts button.del{background:var(--pink-s);color:var(--pink-d)}
+.addrow{display:flex;gap:6px;margin-top:10px}
+.addrow input{flex:1;height:44px;border:1.5px dashed var(--pink);border-radius:14px;background:#fff;padding:0 12px;font-size:14.5px;outline:0;min-width:0}
+.addrow input:focus{border-style:solid}
+.addrow button{flex:none;width:44px;height:44px;border-radius:14px;background:var(--pink-d);color:#fff;font-size:22px;font-weight:700}
+.alldone{text-align:center;font-size:13.5px;color:var(--sub);padding:12px 0 4px}
+.alldone b{display:block;font-size:30px;margin-bottom:2px}
+
+.foot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--sub);font-weight:700;padding:0 4px}
+.foot a,.foot button{color:var(--lav-d);text-decoration:none;font-weight:800;font-size:12.5px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.skel{opacity:.5}
+.err{background:var(--card);border-radius:20px;padding:24px 18px;text-align:center;line-height:1.7;font-size:14px;box-shadow:var(--shadow)}
+.err b{font-size:34px;display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <div>
+      <div class="hello" id="hello">♡ 미미님의 하루</div>
+      <div class="date" id="date">…<span class="spark">✦</span></div>
+    </div>
+    <button class="money" id="money" aria-label="소비">
+      <div class="l">💸 오늘</div><div class="v" id="mToday">-</div><div class="m" id="mMonth"></div><div class="b" id="mBudget"></div>
+    </button>
+  </div>
+  <div class="wx" id="wx" style="display:none"></div>
+
+  <section class="card cal">
+    <div class="ch">
+      <h2>📅 달력</h2>
+      <div class="nav"><button id="prev" aria-label="지난달">‹</button><div class="ym" id="ym"></div><button id="next" aria-label="다음달">›</button></div>
+    </div>
+    <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="days" id="days"></div>
+    <div class="daylist">
+      <div class="dl-h"><span id="selLabel"></span><button class="add" id="addEvBtn">+ 일정</button></div>
+      <div id="evs"></div>
+      <div class="form" id="evForm"><input type="time" id="evTime"><input class="ti" id="evTitle" placeholder="무슨 일정이에요?" maxlength="40"><button id="evSave">추가</button></div>
+    </div>
+  </section>
+
+  <section class="card todo">
+    <div class="ch"><h2>✅ 할 일 <small id="left"></small></h2></div>
+    <div id="todos"></div>
+    <div class="addrow"><input id="todoIn" placeholder="+ 할 일 적기" maxlength="60" enterkeyhint="done"><button id="todoAdd" aria-label="추가">+</button></div>
+  </section>
+
+  <div class="foot"><span id="upd"></span><span style="display:flex;gap:6px"><button id="reload">↻ 새로고침</button><a id="memoLink" href="#">📝 메모장</a></span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData !== undefined ? Telegram.WebApp : null;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#FFF4F8'); tg.setBackgroundColor('#FFF4F8'); } catch(e){} }
+const haptic = t => { try { tg && tg.HapticFeedback && (t==='ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred('light')); } catch(e){} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const won = n => Number(n||0).toLocaleString('ko-KR') + '원';
+const ls = { get(k){ try{ return localStorage.getItem('day_'+k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem('day_'+k,v); }catch(e){} } };
+
+// 연결 정보: 데이가 주소 뒤(#)에 붙여 줌. 한 번 열면 폰에 기억해서 홈 화면 아이콘으로 열어도 됨
+const H = new URLSearchParams(location.hash.slice(1));
+if (H.get('api') && H.get('k')) { ls.set('api', H.get('api')); ls.set('k', H.get('k')); history.replaceState(null, '', location.pathname + location.search); }
+const API = ls.get('api'), KEY = ls.get('k');
+const DEMO = /demo=1/.test(location.search) || !API || !KEY;
+
+let D = null;            // 서버 데이터
+let view = null;         // 달력에 보이는 달 {y,m}
+let sel = null;          // 고른 날짜 'YYYY-MM-DD'
+let openActs = null;     // 메뉴 열린 할 일 번호
+
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800); }
+
+/* ---------- 서버 ---------- */
+async function api(action, data){
+  if (DEMO) return demoApi(action, data||{});
+  const url = API + '?api=day&key=' + encodeURIComponent(KEY);
+  const r = action === 'dash'
+    ? await fetch(url + '&action=dash&t=' + Date.now())
+    : await fetch(url, { method:'POST', body: JSON.stringify(Object.assign({ action }, data||{})) });
+  const j = await r.json();
+  if (!j.ok && !j.todos) throw new Error(j.error || '실패');
+  if (!j.ok) toast(j.error || '실패');
+  return j;
+}
+
+/* ---------- 날짜 도우미 (한국 시간 기준 문자열로만 계산) ---------- */
+const pad = n => ('0'+n).slice(-2);
+const ymd = (y,m,d) => y+'-'+pad(m)+'-'+pad(d);
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return {y,m,d}; };
+const dow = s => { const {y,m,d} = parse(s); return new Date(Date.UTC(y,m-1,d)).getUTCDay(); };
+const WD = ['일','월','화','수','목','금','토'];
+const addDays = (s,n) => { const {y,m,d} = parse(s); const t = new Date(Date.UTC(y,m-1,d+n)); return ymd(t.getUTCFullYear(), t.getUTCMonth()+1, t.getUTCDate()); };
+
+/* ---------- 그리기 ---------- */
+function render(){
+  if (!D) return;
+  const t = parse(D.today);
+  $('date').innerHTML = t.m + '월 ' + t.d + '일 ' + WD[dow(D.today)] + '요일<span class="spark">✦</span>';
+  $('mToday').textContent = won(D.money.today);
+  $('mMonth').textContent = '이번 달 ' + won(D.money.month);
+  $('mBudget').textContent = D.money.budget || '"예산 50만"이라고 데이에게 말하면 남은 돈도 보여요';
+  $('upd').textContent = D.hm + ' 기준 ♡';
+  $('memoLink').href = D.memo || '#';
+  renderCal(); renderDay(); renderTodos();
+}
+
+function renderCal(){
+  const {y,m} = view;
+  $('ym').textContent = y + '년 ' + m + '월';
+  const first = dow(ymd(y,m,1));
+  const start = addDays(ymd(y,m,1), -first);
+  const byDay = {};
+  (D.sched||[]).forEach(e => { (byDay[e.d] = byDay[e.d] || []).push(e); });
+  let h = '';
+  for (let i = 0; i < 42; i++) {
+    const s = addDays(start, i), p = parse(s), w = i % 7;
+    if (i >= 35 && p.m !== m) break;
+    const cls = ['day', p.m !== m ? 'out' : '', w===0 ? 'sun' : w===6 ? 'sat' : '', s===D.today ? 'today' : '', s===sel ? 'sel' : ''].join(' ');
+    const n = (byDay[s]||[]).length;
+    h += '<button class="'+cls+'" data-d="'+s+'"><span class="n">'+p.d+'</span><span class="dots">'+'<i></i>'.repeat(Math.min(n,3))+'</span></button>';
+  }
+  $('days').innerHTML = h;
+}
+
+function renderDay(){
+  const p = parse(sel);
+  $('selLabel').textContent = (sel===D.today ? '오늘 · ' : sel===addDays(D.today,1) ? '내일 · ' : '') + p.m + '/' + p.d + ' (' + WD[dow(sel)] + ')';
+  const evs = (D.sched||[]).filter(e => e.d === sel).sort((a,b) => (a.t||'99').localeCompare(b.t||'99'));
+  const work = D.work && D.work[dow(sel)];
+  let h = '';
+  if (work && sel >= D.today) h += '<div class="ev work"><span class="t">'+work+'</span><span class="tx">🦺 출근</span><button class="x">✕</button></div>';
+  evs.forEach((e,i) => { h += '<div class="ev"><span class="t">'+(e.t||'종일')+'</span><span class="tx">'+esc(e.title)+'</span><button class="x" data-i="'+i+'" aria-label="삭제">✕</button></div>'; });
+  if (!h) h = '<div class="none">일정이 없어요 ☁️</div>';
+  $('evs').innerHTML = h;
+  $('evs').querySelectorAll('.ev:not(.work) .x').forEach(b => b.onclick = () => delEv(evs[Number(b.dataset.i)]));
+}
+
+function renderTodos(){
+  const list = D.todos || [];
+  const undone = list.filter(t => !t.done), done = list.filter(t => t.done);
+  $('left').textContent = undone.length ? undone.length + '개 남음' : '';
+  let h = '';
+  if (!list.length) h = '<div class="alldone"><b>🙌</b>할 일이 없어요. 아래에 적어 보세요!</div>';
+  else if (!undone.length) h = '<div class="alldone"><b>🎉</b>오늘 할 일 다 끝냈어요! 최고예요</div>';
+  undone.concat(done).forEach(t => {
+    h += '<div class="ti-row'+(t.done?' done':'')+'" data-i="'+t.i+'"><button class="cb" data-act="tog">'+(t.done?'✓':'')+'</button><span class="tx">'+esc(t.text)+'</span>' +
+      (!t.done && t.pn ? '<span class="pn">미룸 '+t.pn+'</span>' : '') + '<button class="more" data-act="more">···</button></div>' +
+      '<div class="acts'+(openActs===t.i?' on':'')+'" data-i="'+t.i+'">' + (t.done ? '' : '<button data-act="mv">➡️ 내일로</button>') + '<button class="del" data-act="del">🗑 지우기</button></div>';
+  });
+  $('todos').innerHTML = h;
+}
+
+/* ---------- 동작 ---------- */
+async function run(action, data, optimistic, okMsg){
+  const backup = JSON.stringify(D);
+  if (optimistic) { optimistic(); render(); }
+  try {
+    const j = await api(action, data);
+    D = j; render();
+    if (okMsg && j.ok !== false) toast(okMsg);
+  } catch (e) {
+    D = JSON.parse(backup); render();
+    toast('앗, 저장이 안 됐어요. 다시 해 주세요 🥲');
+  }
+}
+
+$('todos').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const row = b.closest('[data-i]'); const i = Number(row.dataset.i);
+  const t = D.todos.find(x => x.i === i); if (!t) return;
+  const act = b.dataset.act;
+  if (act === 'more') { openActs = openActs === i ? null : i; renderTodos(); return; }
+  openActs = null;
+  if (act === 'tog') { haptic(t.done ? 'tap' : 'ok'); run('todo_toggle', { i }, () => { t.done = t.done ? 0 : 1; }, t.done ? '' : '잘했어요 ♡'); }
+  if (act === 'mv') { haptic(); run('todo_mv', { i }, () => { t.pn = (t.pn||0) + 1; }, '내일로 미뤘어요 ➡️'); }
+  if (act === 'del') { haptic(); run('todo_del', { i }, () => { D.todos = D.todos.filter(x => x !== t); }, '지웠어요'); }
+});
+function addTodo(){
+  const v = $('todoIn').value.trim(); if (!v) return;
+  $('todoIn').value = ''; haptic();
+  run('todo_add', { text: v }, () => { D.todos.push({ i: -Date.now(), text: v, done: 0, pn: 0 }); });
+}
+$('todoAdd').onclick = addTodo;
+$('todoIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTodo(); } });
+
+$('days').addEventListener('click', ev => {
+  const b = ev.target.closest('.day'); if (!b) return;
+  sel = b.dataset.d; const p = parse(sel);
+  if (p.m !== view.m) view = { y: p.y, m: p.m };
+  $('evForm').classList.remove('on');
+  haptic(); renderCal(); renderDay();
+});
+$('prev').onclick = () => { view = view.m === 1 ? { y: view.y-1, m: 12 } : { y: view.y, m: view.m-1 }; renderCal(); };
+$('next').onclick = () => { view = view.m === 12 ? { y: view.y+1, m: 1 } : { y: view.y, m: view.m+1 }; renderCal(); };
+$('addEvBtn').onclick = () => {
+  if (sel < D.today) { toast('지난 날에는 일정을 넣을 수 없어요'); return; }
+  const f = $('evForm'); f.classList.toggle('on'); if (f.classList.contains('on')) $('evTitle').focus();
+};
+$('evSave').onclick = () => {
+  const title = $('evTitle').value.trim(), t = $('evTime').value;
+  if (!title) { $('evTitle').focus(); return; }
+  $('evTitle').value = ''; $('evTime').value = ''; $('evForm').classList.remove('on'); haptic('ok');
+  run('sched_add', { d: sel, t, title }, () => { D.sched.push({ d: sel, t, title }); }, '일정 넣었어요 📅');
+};
+$('evTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('evSave').click(); } });
+function delEv(e){
+  if (!e || !confirm('"' + e.title + '" 일정을 지울까요?')) return;
+  haptic(); run('sched_del', { d: e.d, t: e.t || '', title: e.title }, () => { D.sched = D.sched.filter(x => x !== e); }, '지웠어요');
+}
+$('money').onclick = () => $('money').classList.toggle('open');
+$('reload').onclick = () => { haptic(); load(); weather(); };
+$('memoLink').addEventListener('click', e => { if (DEMO || !D || !D.memo) { e.preventDefault(); toast('데이 연결 후에 열려요'); } });
+
+/* ---------- 날씨 (원삼면, Open-Meteo 무료) ---------- */
+const WX = c => c===0?['☀️','맑음']:c<=2?['🌤','구름 조금']:c===3?['☁️','흐림']:c<=48?['🌫','안개']:c<=57?['🌦','이슬비']:c<=67?['🌧','비']:c<=77?['🌨','눈']:c<=82?['🌦','소나기']:c<=86?['🌨','눈발']:['⛈','뇌우'];
+async function weather(){
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.165&longitude=127.316&timezone=Asia%2FSeoul&forecast_days=1&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max');
+    const w = await r.json(); const [e, s] = WX(w.current.weather_code);
+    $('wx').innerHTML = '<span class="e">'+e+'</span>'+Math.round(w.current.temperature_2m)+'° '+s+' · 체감 '+Math.round(w.current.apparent_temperature)+'°' +
+      '<span class="s">'+Math.round(w.daily.temperature_2m_min[0])+'°/'+Math.round(w.daily.temperature_2m_max[0])+'° · 비 '+w.daily.precipitation_probability_max[0]+'% · 원삼면</span>';
+    $('wx').style.display = 'flex';
+  } catch (e) {}
+}
+
+/* ---------- 시작 ---------- */
+async function load(){
+  try {
+    D = await api('dash');
+    if (!view) { const t = parse(D.today); view = { y: t.y, m: t.m }; sel = D.today; }
+    render();
+  } catch (e) {
+    $('app').innerHTML = '<div class="err"><b>🥲</b>데이와 연결이 안 됐어요.<br>텔레그램에서 데이에게 <b style="display:inline;font-size:14px">/app</b> 을 보내서<br>버튼으로 다시 열어 주세요.</div>';
+  }
+}
+
+/* ---------- 미리보기용 가짜 데이터 (?demo=1) ---------- */
+let demoDb = null;
+function demoApi(action, d){
+  if (!demoDb) {
+    const k = new Date(Date.now() + 9*3600e3), today = ymd(k.getUTCFullYear(), k.getUTCMonth()+1, k.getUTCDate());
+    demoDb = { ok:true, today, hm: pad(k.getUTCHours())+':'+pad(k.getUTCMinutes()), work:['','07:20','07:20','07:20','07:20','07:20','07:00'],
+      money:{ today: 6800, month: 184500, budget: '예산 남은 돈 315,500원 (하루 13,700원씩)' }, memo:'',
+      todos:[{i:1,text:'국비 학원 상담 전화',done:0,pn:2},{i:2,text:'장보기 (닭가슴살, 계란)',done:0,pn:0},{i:3,text:'인바디 예약',done:0,pn:0},{i:4,text:'빨래',done:1,pn:0}],
+      sched:[{d:addDays(today,1),t:'19:30',title:'헬스 PT'},{d:addDays(today,2),t:'15:00',title:'치과'},{d:addDays(today,6),t:'',title:'월급날 💰'},{d:addDays(today,9),t:'12:00',title:'친구 점심'},{d:addDays(today,9),t:'18:00',title:'가족 저녁'}] };
+  }
+  const db = demoDb, f = i => db.todos.find(t => t.i === i);
+  if (action === 'todo_add') db.todos.push({ i: Date.now(), text: d.text, done: 0, pn: 0 });
+  if (action === 'todo_toggle') f(d.i).done = f(d.i).done ? 0 : 1;
+  if (action === 'todo_mv') f(d.i).pn++;
+  if (action === 'todo_del') db.todos = db.todos.filter(t => t.i !== d.i);
+  if (action === 'sched_add') db.sched.push({ d: d.d, t: d.t, title: d.title });
+  if (action === 'sched_del') db.sched = db.sched.filter(e => !(e.d===d.d && (e.t||'')===d.t && e.title===d.title));
+  return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(db))), 150));
+}
+
+load(); weather();
+</script>
+</body>
+</html>
