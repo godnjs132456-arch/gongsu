@@ -20,7 +20,7 @@ object Api {
     fun saveLink(c: Context, link: String): Boolean {
         var api: String? = null
         var k: String? = null
-        val frag = link.substringAfter('#', "")
+        val frag = Regex("#(api=[^\\s]+)").find(link)?.groupValues?.get(1) ?: ""
         if (frag.isNotEmpty()) {
             frag.split('&').forEach {
                 val p = it.split('=', limit = 2)

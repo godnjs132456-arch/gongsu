@@ -46,7 +46,7 @@ class MainActivity : Activity() {
             paint.isFakeBoldText = true
         })
         box.addView(TextView(this).apply {
-            text = "\n1. 텔레그램 데이에게 /app 을 보내요\n2. 나온 주소(또는 /widget 의 ③번 주소)를 꾹 눌러 복사해요\n3. 아래 칸에 붙여넣고 [연결하기]\n\n주소에는 미미님 전용 열쇠가 들어 있어서 이 폰에만 저장돼요."
+            text = "\n1. 텔레그램 데이에게 /widget 을 보내요\n2. 맨 처음 온 긴 메시지를 꾹 눌러 [복사]해요 (통째로 복사해도 돼요)\n3. 이 앱으로 돌아오면 아래 칸에 자동으로 들어가요 → [연결하기]\n\n주소에는 미미님 전용 열쇠가 들어 있어서 이 폰에만 저장돼요."
             textSize = 15f
             setTextColor(Color.parseColor("#4E4160"))
             setLineSpacing(0f, 1.25f)
