@@ -1,0 +1,36 @@
+name: 데이 안드로이드 앱 빌드
+on:
+  push:
+    paths: ['day-android/**', '.github/workflows/day-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: 빌드
+        shell: bash
+        run: |
+          cd day-android
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: 설치 파일 올리기 (항상 같은 주소)
+        if: success()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp day-android/app/build/outputs/apk/release/app-release.apk day.apk
+          gh release delete day-app -y --cleanup-tag || true
+          gh release create day-app day.apk --title "데이 앱 v1.${{ github.run_number }}" --notes "폰에서 day.apk 를 눌러 설치하세요." --latest
+      - name: 실패하면 로그 올리기
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tail -c 60000 day-android/build.log > build-log.txt || echo "no log" > build-log.txt
+          gh release delete day-app-log -y --cleanup-tag || true
+          gh release create day-app-log build-log.txt --title "빌드 로그" --notes "build failed" --prerelease
