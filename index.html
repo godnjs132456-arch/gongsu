@@ -36,6 +36,12 @@
   .sum{background:linear-gradient(135deg,#F1ECFF 0%,#FFEFF4 100%);border-radius:20px;padding:14px 16px;margin-bottom:12px}
   .sum .big{font-size:24px;font-weight:800;letter-spacing:-.5px}
   .sum .big small{font-size:14px;font-weight:600;color:var(--sub);margin-left:2px}
+  .sum .tops{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .sum .lab{font-size:11.5px;color:var(--sub);font-weight:600;margin-bottom:1px}
+  .sum .after{text-align:right}
+  .sum .after .amt{font-size:19px;font-weight:800;letter-spacing:-.4px;color:var(--lav-d)}
+  .sum .after .amt small{font-size:12px;font-weight:600;margin-left:1px}
+  .sum .after .ded{font-size:10.5px;color:var(--sub);margin-top:1px}
   .sum .net{font-size:13px;color:var(--lav-d);margin-top:2px;font-weight:600}
   .sum .row{display:flex;gap:8px;margin-top:10px}
   .pill{flex:1;background:rgba(255,255,255,.75);border-radius:12px;padding:7px 8px;text-align:center}
@@ -130,7 +136,17 @@
 </div>
 
 <div class="sum">
-  <div class="big" id="sTotal">0<small>원</small></div>
+  <div class="tops">
+    <div>
+      <div class="lab">총수입</div>
+      <div class="big" id="sTotal">0<small>원</small></div>
+    </div>
+    <div class="after" id="sAfter">
+      <div class="lab" id="sAfterLab">세후</div>
+      <div class="amt" id="sNetAmt">0<small>원</small></div>
+      <div class="ded" id="sDed"></div>
+    </div>
+  </div>
   <div class="net" id="sNet"></div>
   <div class="row">
     <div class="pill"><b id="sDays">0</b><span>근무일</span></div>
@@ -203,10 +219,15 @@
       <label><span>공제 계산</span></label>
       <div class="seg" id="taxSeg">
         <button data-tax="none">안 함</button>
+        <button data-tax="pct">비율 %</button>
         <button data-tax="daily">일용직</button>
         <button data-tax="33">3.3%</button>
       </div>
       <div class="note" id="taxNote"></div>
+    </div>
+    <div class="field" id="pctField">
+      <label><span>공제 비율 (%)</span></label>
+      <div class="inrow"><input id="setPct" inputmode="decimal"></div>
     </div>
     <div class="field" id="eiField">
       <label><span>고용보험 근로자 부담 (%)</span></label>
@@ -275,7 +296,7 @@
     y: today.getFullYear(), m: today.getMonth(),
     months: {},          // key -> { day: [gongsu, rate] }
     sel: new Set(),
-    settings: { rate: 0, tax: 'none', ei: 0.9 }
+    settings: { rate: 0, tax: 'pct', ei: 0.9, pct: 11, v2: true }
   };
   const mKey = (y,m) => `m_${y}_${String(m+1).padStart(2,'0')}`;
   const cur = () => S.months[mKey(S.y,S.m)] || (S.months[mKey(S.y,S.m)] = {});
@@ -293,6 +314,7 @@
 
   function deduction(p){
     const t = S.settings.tax;
+    if (t === 'pct') return Math.round(p * (S.settings.pct||0) / 100);
     if (t === '33') return Math.floor(p*0.03/10)*10 + Math.floor(p*0.003/10)*10;
     if (t === 'daily') {
       // 일용근로소득: (일급-15만)×6%×(1-55%) , 1천원 미만 소액부징수, 지방세 10%, 고용보험
@@ -304,6 +326,8 @@
     }
     return 0;
   }
+
+  const taxLabel = () => ({pct: `${S.settings.pct}% 공제`, daily:'일용직', '33':'3.3%'})[S.settings.tax] || '';
 
   let tt;
   function toast(msg){
@@ -350,8 +374,12 @@
     const data = cur(); let days=0,g=0,total=0,ded=0;
     Object.values(data).forEach(v => { days++; g+=v[0]; const p=pay(v); total+=p; ded+=deduction(p); });
     $('sTotal').innerHTML = `${won(total)}<small>원</small>`;
-    $('sNet').textContent = S.settings.tax==='none' || !total ? '' :
-      `공제 후 예상 ${won(total-ded)}원 (공제 ${won(ded)}원)`;
+    const on = S.settings.tax !== 'none';
+    $('sAfter').style.display = on ? '' : 'none';
+    $('sAfterLab').textContent = `세후 (${taxLabel()})`;
+    $('sNetAmt').innerHTML = `${won(total-ded)}<small>원</small>`;
+    $('sDed').textContent = total ? `공제 −${won(ded)}원` : '';
+    $('sNet').textContent = '';
     $('sDays').textContent = days;
     $('sGong').textContent = fmtG(g);
     $('sAvg').textContent = g ? man(total/g) : '-';
@@ -495,7 +523,7 @@
       return `${S.m+1}/${d}(${DOW[dowOf(d)]}) ${fmtG(v[0])}공수 × ${won(v[1])} = ${won(p)}원`; });
     let txt = `[${S.y}년 ${S.m+1}월 공수 명세]\n` + lines.join('\n') +
       `\n──────────\n근무 ${ds.length}일 · 총 ${fmtG(g)}공수\n합계 ${won(t)}원`;
-    if (S.settings.tax!=='none') txt += `\n공제 후 예상 ${won(t-ded)}원`;
+    if (S.settings.tax!=='none') txt += `\n세후(${taxLabel()}) ${won(t-ded)}원`;
     try { await navigator.clipboard.writeText(txt); toast('명세를 복사했어요'); hapticOK(); }
     catch(e){
       const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
@@ -562,7 +590,7 @@
     md += `## 월별 요약\n\n| 월 | 근무일 | 총 공수 | 합계(원) |` + (taxOn ? ' 공제 후 예상(원) |' : '') +
       `\n| --- | --- | --- | --- |` + (taxOn ? ' --- |' : '') + '\n' + sumRows +
       `| **전체** | **${allDays}** | **${fmtG(allG)}** | **${won(allT)}** |` + (taxOn ? ` **${won(allT-allD)}** |` : '') + '\n\n' + body;
-    if (taxOn) md += `> 공제 후 금액은 공수달력 설정(${S.settings.tax==='daily'?'일용직':'3.3%'}) 기준 추정치예요.\n`;
+    if (taxOn) md += `> 공제 후 금액은 공수달력 설정(${taxLabel()}) 기준 추정치예요.\n`;
     return md;
   }
   $('bkBtn').onclick = async () => {
@@ -579,6 +607,7 @@
   /* settings */
   const TAX_NOTE = {
     none: '총액만 표시합니다.',
+    pct: '총수입에서 입력한 비율만큼 뺀 금액을 세후로 보여줘요. (예: 11%)',
     daily: '일용근로소득 기준 추정: (일당−15만원)×6%×45% 소득세(1천원 미만 면제) + 지방세 10% + 고용보험. 실제 명세와 다를 수 있어요.',
     '33': '사업소득 3.3%(소득세 3% + 지방세 0.3%) 추정.'
   };
@@ -587,10 +616,11 @@
     document.querySelectorAll('#taxSeg button').forEach(b=>b.classList.toggle('on', b.dataset.tax===tmpTax));
     $('taxNote').textContent = TAX_NOTE[tmpTax];
     $('eiField').style.display = tmpTax==='daily' ? '' : 'none';
+    $('pctField').style.display = tmpTax==='pct' ? '' : 'none';
   }
   $('openSet').onclick = () => {
     $('setRate').value = S.settings.rate ? won(S.settings.rate) : '';
-    $('setEI').value = S.settings.ei; tmpTax = S.settings.tax; paintTax();
+    $('setEI').value = S.settings.ei; $('setPct').value = S.settings.pct; tmpTax = S.settings.tax; paintTax();
     $('setModal').classList.add('show');
   };
   $('setRate').addEventListener('input', e => { const r=e.target.value.replace(/[^\d]/g,''); e.target.value = r?Number(r).toLocaleString('ko-KR'):''; });
@@ -600,6 +630,7 @@
   $('setSave').onclick = async () => {
     S.settings.rate = parseNum($('setRate').value) || 0;
     S.settings.tax = tmpTax;
+    const pc = parseFloat($('setPct').value); S.settings.pct = isFinite(pc) && pc>=0 && pc<100 ? Math.round(pc*100)/100 : 11;
     const ei = parseFloat($('setEI').value); S.settings.ei = isFinite(ei) && ei>=0 && ei<10 ? ei : 0.9;
     await store.set('settings', JSON.stringify(S.settings));
     $('setModal').classList.remove('show'); hapticOK(); toast('설정 저장'); render();
@@ -617,7 +648,13 @@
   }
   (async () => {
     render();
-    try { const s = JSON.parse(await store.get('settings') || 'null'); if (s) Object.assign(S.settings, s); } catch(e){}
+    let saved = null;
+    try { saved = JSON.parse(await store.get('settings') || 'null'); if (saved) Object.assign(S.settings, saved); } catch(e){}
+    if (saved && !saved.v2){   // 세후(11%) 기능 추가 전 설정 → 한 번만 11% 공제로 켜기
+      if (S.settings.tax === 'none') S.settings.tax = 'pct';
+      if (!S.settings.pct) S.settings.pct = 11;
+      S.settings.v2 = true; store.set('settings', JSON.stringify(S.settings));
+    }
     await loadMonth(); render();
     if (!S.settings.rate) setTimeout(()=>toast('⚙︎ 설정에서 기본 단가를 먼저 입력해 주세요'), 500);
   })();
