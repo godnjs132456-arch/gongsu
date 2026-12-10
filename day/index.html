@@ -38,6 +38,11 @@ input{font-family:inherit;color:var(--ink)}
 .money .v{font-size:15px;font-weight:800;letter-spacing:-.3px}
 .money .m{font-size:10.5px;font-weight:600;color:var(--sub);margin-top:1px}
 .money{position:relative}
+.money.lv-ok .l{color:var(--lav-d)}
+.money.lv-low{background:var(--pink-s);border-color:var(--pink)}
+.money.lv-low .l,.money.lv-low .v{color:var(--pink-d)}
+.money.lv-over{background:#FFE1E1;border-color:#F08A8A}
+.money.lv-over .l,.money.lv-over .v{color:#D9534F}
 .money .b{position:absolute;right:0;top:calc(100% + 6px);width:190px;z-index:4;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px 10px;font-size:11.5px;font-weight:700;color:var(--pink-d);line-height:1.45;display:none}
 .money.open .b{display:block}
 .wx{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);background:rgba(255,253,248,.85);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px}
@@ -203,8 +208,16 @@ function render(){
   if (!D) return;
   const t = parse(D.today);
   $('date').innerHTML = t.m + '월 ' + t.d + '일 ' + WD[dow(D.today)] + '요일<span class="spark">✦</span>';
-  $('mToday').textContent = won(D.money.today);
-  $('mMonth').textContent = '이번 달 ' + won(D.money.month);
+  if (D.money.w) {
+    const L = D.money.w.split('\n');
+    $('money').querySelector('.l').textContent = L[0];
+    $('mToday').textContent = L[1] || '';
+    $('mMonth').textContent = L[2] || '';
+  } else {
+    $('mToday').textContent = won(D.money.today);
+    $('mMonth').textContent = '이번 달 ' + won(D.money.month);
+  }
+  $('money').className = 'money lv-' + (D.money.lvl || 'none');
   $('mBudget').textContent = D.money.budget || '"예산 50만"이라고 데이에게 말하면 남은 돈도 보여요';
   $('upd').textContent = D.hm + ' 기준 ♡';
   $('memoLink').href = D.memo || '#';
@@ -347,7 +360,7 @@ function demoApi(action, d){
   if (!demoDb) {
     const k = new Date(Date.now() + 9*3600e3), today = ymd(k.getUTCFullYear(), k.getUTCMonth()+1, k.getUTCDate());
     demoDb = { ok:true, today, hm: pad(k.getUTCHours())+':'+pad(k.getUTCMinutes()), work:['','07:20','07:20','07:20','07:20','07:20','07:00'],
-      money:{ today: 6800, month: 184500, budget: '예산 남은 돈 315,500원 (하루 13,700원씩)' }, memo:'',
+      money:{ today: 6800, month: 210000, budget: '예산 남은 돈 90,000원', w:'🥺 거지모드 비상! 🆘\n용돈 90,000원 남음\n오늘 6,800원', lvl:'low' }, memo:'',
       todos:[{i:1,text:'국비 학원 상담 전화',done:0,pn:2},{i:2,text:'장보기 (닭가슴살, 계란)',done:0,pn:0},{i:3,text:'인바디 예약',done:0,pn:0},{i:4,text:'빨래',done:1,pn:0}],
       sched:[{d:addDays(today,1),t:'19:30',title:'헬스 PT'},{d:addDays(today,2),t:'15:00',title:'치과'},{d:addDays(today,6),t:'',title:'월급날 💰'},{d:addDays(today,9),t:'12:00',title:'친구 점심'},{d:addDays(today,9),t:'18:00',title:'가족 저녁'}] };
   }

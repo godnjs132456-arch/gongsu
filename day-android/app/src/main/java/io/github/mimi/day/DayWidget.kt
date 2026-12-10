@@ -105,7 +105,15 @@ class DayWidget : AppWidgetProvider() {
             val today = LocalDate.parse(j.optString("today", LocalDate.now().toString()))
             v.setTextViewText(R.id.date, "${today.monthValue}월 ${today.dayOfMonth}일 ${WD[today.dayOfWeek.value % 7]}요일 ✦")
             val money = j.optJSONObject("money") ?: JSONObject()
-            v.setTextViewText(R.id.money, "💸 오늘 " + won(money.optLong("today")) + "\n이번 달 " + won(money.optLong("month")))
+            // 오른쪽 위 용돈: 문구는 데이(서버)가 만들어 보냄 → 문구 바꿀 때 앱 재설치 필요 없음
+            val mw = money.optString("w").ifEmpty { "💸 오늘 " + won(money.optLong("today")) + "\n이번 달 " + won(money.optLong("month")) }
+            val lvl = money.optString("lvl", "none")
+            val msp = SpannableString(mw)
+            val firstEnd = mw.indexOf('\n').let { if (it < 0) mw.length else it }
+            msp.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, firstEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            v.setTextViewText(R.id.money, msp)
+            v.setTextColor(R.id.money, when (lvl) { "ok" -> 0xFF8E72C8.toInt(); "low" -> PINK; "over" -> 0xFFD9534F.toInt(); else -> SUB })
+            v.setInt(R.id.money, "setBackgroundResource", when (lvl) { "low" -> R.drawable.money_low_bg; "over" -> R.drawable.money_over_bg; else -> R.drawable.money_bg })
 
             // 이번 주 (일~토) + 일정 있는 날 점
             val sched = j.optJSONArray("sched") ?: JSONArray()
