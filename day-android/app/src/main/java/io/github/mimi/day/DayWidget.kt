@@ -36,7 +36,7 @@ class DayWidget : AppWidgetProvider() {
         when (intent.action) {
             ACTION_TOGGLE -> {
                 val i = intent.getIntExtra("i", 0)
-                val checked = intent.getBooleanExtra(AppWidgetManager.EXTRA_CHECKED, false)
+                val checked = intent.getBooleanExtra(RemoteViews.EXTRA_CHECKED, false)
                 // 먼저 화면에 바로 반영하고, 서버 저장은 뒤에서
                 Api.cache(c)?.let { j ->
                     val todos = j.optJSONArray("todos") ?: JSONArray()
