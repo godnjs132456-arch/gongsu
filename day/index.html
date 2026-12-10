@@ -76,6 +76,7 @@ input{font-family:inherit;color:var(--ink)}
 .ev .t{flex:none;font-size:12px;font-weight:800;color:var(--lav-d);background:var(--lav-s);border-radius:8px;padding:3px 7px;min-width:48px;text-align:center}
 .ev.work .t{background:#F3F0F5;color:var(--sub)}.ev.work .x{visibility:hidden}
 .ev .tx{flex:1;min-width:0;word-break:break-all}
+.ev .memo{display:block;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.45}
 .ev.work .tx{color:var(--sub)}
 .ev .x{flex:none;width:28px;height:28px;border-radius:9px;color:#D8A9BC;font-size:15px}
 .none{font-size:13px;color:var(--sub);padding:6px 4px}
@@ -235,7 +236,7 @@ function renderDay(){
   const work = D.work && D.work[dow(sel)];
   let h = '';
   if (work && sel >= D.today) h += '<div class="ev work"><span class="t">'+work+'</span><span class="tx">🦺 출근</span><button class="x">✕</button></div>';
-  evs.forEach((e,i) => { h += '<div class="ev"><span class="t">'+(e.t||'종일')+'</span><span class="tx">'+esc(e.title)+'</span><button class="x" data-i="'+i+'" aria-label="삭제">✕</button></div>'; });
+  evs.forEach((e,i) => { h += '<div class="ev"><span class="t">'+(e.t||'종일')+'</span><span class="tx">'+esc(e.title)+(e.n?'<span class="memo">📝 '+esc(e.n)+'</span>':'')+'</span><button class="x" data-i="'+i+'" aria-label="삭제">✕</button></div>'; });
   if (!h) h = '<div class="none">일정이 없어요 ☁️</div>';
   $('evs').innerHTML = h;
   $('evs').querySelectorAll('.ev:not(.work) .x').forEach(b => b.onclick = () => delEv(evs[Number(b.dataset.i)]));
