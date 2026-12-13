@@ -405,7 +405,7 @@ function renderBlog(){
   if (!list.length) h += '<div class="none">아직 계획이 없어요. 아래 "+ 글 추가"나 데이에게 "블로그 계획"을 보내 주세요.</div>';
   list.forEach(({ p, i }) => {
     const ds = (p.d && slots.indexOf(p.d) < 0 ? [p.d] : []).concat(slots);
-    const dateSel = '<select data-b="'+i+'" data-k="d"><option value="">📥 소재함</option>'+ds.map(d => '<option value="'+d+'"'+(d===p.d?' selected':'')+'>'+mdw(d)+'</option>').join('')+'</select>';
+    const dateSel = '<select data-b="'+i+'" data-k="d"><option value="">📥 소재함</option>'+ds.map(d => '<option value="'+d+'"'+(d===p.d?' selected':'')+'>'+mdw(d)+((bl.extraDow||[2,4,6]).includes(dow(d))?' 🏠추가':'')+'</option>').join('')+'</select>';
     const stSel = '<select data-b="'+i+'" data-k="st">'+Object.keys(ST).map(k => '<option value="'+k+'"'+(k===p.st?' selected':'')+'>'+ST[k]+'</option>').join('')+'</select>';
     if (p.st === 'rest' || p.st === 'skip') { h += '<div class="bp rest"><div class="r">'+dateSel+stSel+'<button class="xb" data-bx="'+i+'">✕</button></div></div>'; return; }
     h += '<div class="bp'+(p.st==='done'?' done':'')+'"><div class="r">'+dateSel+stSel+'<button class="xb" data-bx="'+i+'">✕</button></div>' +
