@@ -143,12 +143,16 @@ input{font-family:inherit;color:var(--ink)}
 .note{font-size:12.5px;color:var(--sub);line-height:1.5;padding:4px 2px}
 .bp{border:1.5px solid var(--line);border-radius:16px;padding:9px;margin-top:8px;background:#fff}
 .bp.done{background:#F6FBF4}.bp.rest{background:#FAF8FC}
-.bp .r{display:flex;gap:6px;align-items:center;margin-top:6px}
+.bp .r{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
 .bp .r:first-child{margin-top:0}
 .bp .r .grow{flex:1}
 .bp .chk{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--sub);flex:none}
 .bp .chk input{width:18px;height:18px}
 .bp a{font-size:12px;color:var(--lav-d);font-weight:800}
+.ratio{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.ratio div{flex:1 1 140px;border-radius:13px;padding:8px 10px;font-size:12.5px;font-weight:800;line-height:1.45;background:var(--yel-s)}
+.ratio div.ok{background:#EAF6E6;color:#4F8A43}.ratio div.no{background:var(--pink-s);color:var(--pink-d)}
+.ratio small{display:block;font-weight:700;color:var(--sub);font-size:11.5px}
 .ev.editing{flex-wrap:wrap}
 .evedit{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px}
 .evedit input{height:38px;border:1.5px solid var(--line);border-radius:11px;padding:0 8px;font-size:14px;min-width:0;font-family:inherit}
@@ -384,12 +388,21 @@ $('rec').addEventListener('input', ev => {
 /* ---------- 블로그 칸 ---------- */
 const ST = { plan: '⬜ 계획', rsv: '⏰ 예약', done: '✅ 발행', skip: '➡️ 넘김', rest: '😌 쉬는 칸' };
 const mdw = s => { const p = parse(s); return p.m + '/' + p.d + '(' + WD[dow(s)] + ')'; };
+/* 자취·리빙(메인)이 다른 글의 2배 이상인지 — 이번 주(월~일), 이번 달 */
+function ratioBox(bl){
+  const t = D.today, w = dow(t), ws = addDays(t, -((w + 6) % 7)), we = addDays(ws, 6), ms = t.slice(0,8) + '01', me = t.slice(0,8) + '31';
+  const cnt = (a, b) => { let m = 0, o = 0; B.forEach(p => { if (!p.d || p.d < a || p.d > b || p.st === 'rest' || p.st === 'skip') return; Number(p.main) ? m++ : o++; }); return { m, o }; };
+  const box = (label, c) => { const ok = c.m >= c.o * 2 && c.m > 0; const k = ok ? 0 : Math.ceil((2*c.o - c.m) / 3);
+    return '<div class="'+(c.m||c.o ? (ok?'ok':'no') : '')+'">🏠 '+label+' '+c.m+' : 기타 '+c.o+' '+(c.m||c.o ? (ok?'✅':'⚠️') : '')+'<small>'+(!(c.m||c.o) ? '아직 글이 없어요' : ok ? '자취리빙이 2배 이상이에요' : '기타 글 '+k+'개를 자취리빙으로 바꾸면 맞아요')+'</small></div>'; };
+  return '<div class="ratio">' + box('이번 주', cnt(ws, we)) + box('이번 달', cnt(ms, me)) + '</div><div class="note" style="padding-top:0">발행한 글 + 계획한 글 기준이에요. 자취리빙 글이 다른 글의 2배 이상이어야 주제 신뢰도(C-Rank)에 좋아요.</div>';
+}
 function renderBlog(){
   const bl = D.blog; if (!bl) { $('blogCard').style.display = 'none'; return; }
   if (!B || !Bdirty) { B = JSON.parse(JSON.stringify(bl.posts || [])); Bdirty = false; }
   const slots = bl.slots || [];
   const list = B.map((p,i) => ({ p, i })).sort((a,b) => (a.p.d||'0').localeCompare(b.p.d||'0'));
-  let h = list.length ? '' : '<div class="none">아직 계획이 없어요. 아래 "+ 글 추가"나 데이에게 "블로그 계획"을 보내 주세요.</div>';
+  let h = ratioBox(bl);
+  if (!list.length) h += '<div class="none">아직 계획이 없어요. 아래 "+ 글 추가"나 데이에게 "블로그 계획"을 보내 주세요.</div>';
   list.forEach(({ p, i }) => {
     const ds = (p.d && slots.indexOf(p.d) < 0 ? [p.d] : []).concat(slots);
     const dateSel = '<select data-b="'+i+'" data-k="d"><option value="">📥 소재함</option>'+ds.map(d => '<option value="'+d+'"'+(d===p.d?' selected':'')+'>'+mdw(d)+'</option>').join('')+'</select>';
@@ -398,6 +411,7 @@ function renderBlog(){
     h += '<div class="bp'+(p.st==='done'?' done':'')+'"><div class="r">'+dateSel+stSel+'<button class="xb" data-bx="'+i+'">✕</button></div>' +
       '<div class="r"><input class="grow" data-b="'+i+'" data-k="title" value="'+esc(p.title)+'" maxlength="80" placeholder="제목"></div>' +
       '<div class="r"><select data-b="'+i+'" data-k="type">'+(bl.types||[]).map(t => '<option'+(t===p.type?' selected':'')+'>'+t+'</option>').join('')+'</select>' +
+      '<label class="chk"><input type="checkbox" data-b="'+i+'" data-k="main"'+(Number(p.main)?' checked':'')+'>🏠 자취리빙</label>' +
       '<label class="chk"><input type="checkbox" data-b="'+i+'" data-k="ex"'+(p.ex?' checked':'')+'>체험단</label>' +
       (p.ex ? '<input type="date" data-b="'+i+'" data-k="due" value="'+(p.due||'')+'" aria-label="마감일">' : '') +
       (p.url ? '<a href="'+esc(p.url)+'" target="_blank" rel="noopener">글 보기</a>' : '') + '</div></div>';
@@ -409,7 +423,7 @@ function renderBlog(){
 $('blog').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || !B) return;
   if (b.dataset.bx != null) { B.splice(Number(b.dataset.bx), 1); Bdirty = true; renderBlog(); return; }
-  if (b.dataset.ba) { const free = (D.blog.slots||[]).find(d => !B.some(p => p.d === d && p.st !== 'skip')) || ''; B.push({ id: 0, d: free, title: '', type: '후기형', st: 'plan', ex: 0 }); Bdirty = true; renderBlog(); return; }
+  if (b.dataset.ba) { const free = (D.blog.slots||[]).find(d => !B.some(p => p.d === d && p.st !== 'skip')) || ''; B.push({ id: 0, d: free, title: '', type: '후기형', st: 'plan', ex: 0, main: 1 }); Bdirty = true; renderBlog(); return; }
   if (b.dataset.bs) {
     if (B.some(p => p.st !== 'rest' && p.st !== 'skip' && !String(p.title||'').trim())) { toast('제목이 빈 글이 있어요'); return; }
     Bdirty = false; haptic('ok'); run('blog_save', { posts: B }, null, '블로그 칸 저장했어요 ✍️');
@@ -419,7 +433,7 @@ $('blog').addEventListener('change', ev => {
   const el = ev.target, i = el.dataset.b; if (i == null || !B || el.dataset.k === 'title') return;
   const p = B[Number(i)], k = el.dataset.k;
   p[k] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value;
-  Bdirty = true; if (k === 'ex' || k === 'st' || k === 'd') renderBlog(); else { const bar = $('blog').querySelector('.savebar'); bar.innerHTML = '<span class="dirty">저장 안 됨</span><button class="save" data-bs="1">저장</button>'; }
+  Bdirty = true; if (k === 'ex' || k === 'st' || k === 'd' || k === 'main') renderBlog(); else { const bar = $('blog').querySelector('.savebar'); bar.innerHTML = '<span class="dirty">저장 안 됨</span><button class="save" data-bs="1">저장</button>'; }
 });
 $('blog').addEventListener('input', ev => { const el = ev.target; if (el.dataset.k === 'title' && B) { B[Number(el.dataset.b)].title = el.value; if (!Bdirty) { Bdirty = true; $('blog').querySelector('.savebar').innerHTML = '<span class="dirty">저장 안 됨</span><button class="save" data-bs="1">저장</button>'; } } });
 
@@ -523,7 +537,7 @@ function demoApi(action, d){
       money:{ today: 6800, month: 210000, budget: '예산 남은 돈 90,000원', w:'🥺 거지모드 비상! 🆘\n용돈 90,000원 남음\n오늘 6,800원', lvl:'low' }, memo:'',
       todos:[{i:1,text:'국비 학원 상담 전화',done:0,pn:2},{i:2,text:'장보기 (닭가슴살, 계란)',done:0,pn:0},{i:3,text:'인바디 예약',done:0,pn:0},{i:4,text:'빨래',done:1,pn:0}],
       recs:(()=>{const o={};for(let i=0;i<7;i++){o[addDays(today,-i)]={w:i?6:'',s:i?'22:50':'',k:i?'05:10':'',meals:i?[{h:'12:10',k:'점심',x:'현장 함바 제육'},{h:'20:20',k:'저녁',x:'현미밥 계란찜'}]:[],spend:i?[['1230','편의점',3800]]:[]};}return o;})(),
-      blog:{types:['후기형','정보형','모음형','문제해결형'],slots:[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n=>addDays(today,n)).filter(d=>[0,1,3,5].includes(dow(d))),posts:[{id:1,d:addDays(today,1),title:'다이소 크리스마스 선물 추천 만원 이하',type:'모음형',st:'rsv',ex:0},{id:2,d:addDays(today,3),title:'AI 신년 플래너 만들기 프롬프트 공유',type:'정보형',st:'plan',ex:0},{id:3,d:addDays(today,5),title:'스칼프제닉 두피관리 후기',type:'후기형',st:'plan',ex:1,due:addDays(today,8)},{id:4,d:addDays(today,7),title:'(체험단 주 — 쉬는 칸)',type:'',st:'rest'}]},
+      blog:{types:['후기형','정보형','모음형','문제해결형'],slots:[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(n=>addDays(today,n)).filter(d=>[0,1,3,5].includes(dow(d))),posts:[{id:1,d:addDays(today,1),title:'다이소 크리스마스 선물 추천 만원 이하',type:'모음형',st:'rsv',ex:0,main:1},{id:2,d:addDays(today,3),title:'AI 신년 플래너 만들기 프롬프트 공유',type:'정보형',st:'plan',ex:0},{id:3,d:addDays(today,5),title:'스칼프제닉 두피관리 후기',type:'후기형',st:'plan',ex:1,due:addDays(today,8)},{id:4,d:addDays(today,7),title:'(체험단 주 — 쉬는 칸)',type:'',st:'rest'}]},
       sched:[{d:addDays(today,1),t:'19:30',title:'헬스 PT'},{d:addDays(today,2),t:'15:00',title:'치과'},{d:addDays(today,6),t:'',title:'월급날 💰'},{d:addDays(today,9),t:'12:00',title:'친구 점심'},{d:addDays(today,9),t:'18:00',title:'가족 저녁'}] };
   }
   const db = demoDb, f = i => db.todos.find(t => t.i === i);
