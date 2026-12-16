@@ -1,0 +1,38 @@
+name: 공수달력 베타 안드로이드 앱 빌드
+on:
+  push:
+    paths: ['gongsu-android/**', 'gongsu-beta/**', '.github/workflows/gongsu-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: 빌드 (웹 화면을 앱 안에 넣기)
+        shell: bash
+        run: |
+          mkdir -p gongsu-android/app/src/main/assets
+          cp gongsu-beta/index.html gongsu-android/app/src/main/assets/index.html
+          cd gongsu-android
+          set -o pipefail
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: 설치 파일 올리기 (항상 같은 주소)
+        if: success()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp gongsu-android/app/build/outputs/apk/release/app-release.apk gongsu.apk
+          gh release delete gongsu-beta -y --cleanup-tag || true
+          gh release create gongsu-beta gongsu.apk --title "공수달력 베타 v0.${{ github.run_number }}" --notes "폰에서 gongsu.apk 를 눌러 설치하세요." --prerelease
+      - name: 실패하면 로그 올리기
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tail -c 60000 gongsu-android/build.log > build-log.txt || echo "no log" > build-log.txt
+          gh release delete gongsu-beta-log -y --cleanup-tag || true
+          gh release create gongsu-beta-log build-log.txt --title "공수 빌드 로그" --notes "build failed" --prerelease
