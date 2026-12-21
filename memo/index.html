@@ -127,6 +127,35 @@ textarea.edit:focus{box-shadow:0 0 0 3px rgba(185,166,219,.35)}
 .addcat input{flex:1;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:15px;outline:0}
 .addcat .btn{flex:none;width:76px;height:46px}
 
+/* 여러 개 선택 */
+.row,.tile{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s,background .15s}
+.ck{display:none;position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:1.6px solid rgba(78,65,96,.28);background:rgba(255,255,255,.85);place-items:center}
+.ck svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.row{position:relative}
+.sel .ck{display:grid}
+.tile .ck{top:auto;bottom:7px;right:8px}
+.sel .tile .pinmark{display:none}
+.sel .row{padding-right:42px}
+.sel .row .ck{top:50%;margin-top:-11px;right:12px}
+.on-sel{transform:scale(.97);box-shadow:inset 0 0 0 999px rgba(78,65,96,.09),var(--shadow)!important}
+.on-sel .ck{background:var(--lav-d);border-color:var(--lav-d)}
+.on-sel .ck svg{opacity:1}
+.selbar{position:fixed;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:rgba(255,248,231,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:.5px solid rgba(78,65,96,.1);transform:translateY(-110%);transition:transform .25s cubic-bezier(.2,.8,.25,1)}
+.selbar b{font-size:16px;font-weight:600;letter-spacing:-.2px}
+.selbar button{font-size:15.5px;color:var(--lav-d);font-weight:500;padding:6px 4px;min-width:64px}
+.selbar button:last-child{text-align:right}
+.selbar button:first-child{text-align:left}
+.selact{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:6px;padding:6px;border-radius:22px;background:rgba(255,253,247,.86);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:.5px solid rgba(78,65,96,.1);box-shadow:0 8px 28px rgba(78,65,96,.18);transform:translate(-50%,140%);transition:transform .28s cubic-bezier(.2,.8,.25,1)}
+.selact button{white-space:nowrap;height:50px;min-width:104px;padding:0 16px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;letter-spacing:-.2px;transition:transform .12s,opacity .15s}
+.selact button:active{transform:scale(.96)}
+.selact button:disabled{opacity:.35}
+.selact svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.selact .se{color:var(--lav-d);background:var(--lav-s)}
+.selact .sd{color:#fff;background:#D9668A;box-shadow:0 4px 12px rgba(217,102,138,.3)}
+body.selmode .selbar{transform:none}
+body.selmode .selact{transform:translate(-50%,0)}
+body.selmode .fab{transform:scale(0);opacity:0;pointer-events:none}
+.fab{transition:transform .2s,opacity .2s}
 .toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:14px;opacity:0;transition:.2s;z-index:20;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:.94;transform:translate(-50%,0)}
 .confirm{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(78,65,96,.3)}
@@ -168,6 +197,8 @@ textarea.edit:focus{box-shadow:0 0 0 3px rgba(185,166,219,.35)}
 
 <button class="fab" id="fab" aria-label="새 메모">＋</button>
 
+<div class="selbar" id="selbar"><button id="selCancel">취소</button><b id="selCount">1개 선택</b><button id="selAll">전체 선택</button></div>
+<div class="selact" id="selact"><button class="se" id="selEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2a2.1 2.1 0 0 0 0-3L17.8 5a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="m13.5 6.5 4 4"/></svg>수정</button><button class="sd" id="selDel"><svg viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v1.7M6.5 6.5l.8 12.2c.1 1 .9 1.8 1.9 1.8h5.6c1 0 1.8-.8 1.9-1.8l.8-12.2M10 10.5v6M14 10.5v6"/></svg><span id="selDelT">삭제</span></button></div>
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
@@ -281,13 +312,14 @@ function renderChips(){
   $('manageCats').onclick = openCats;
 }
 
+const CKH = '<span class="ck"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>';
 function cardHtml(m){
   const q = norm(st.q);
   const first = st.view==='list' ? String(m.t).split('\n').find(l=>l.trim()) || m.t : m.t;
   const txt = highlight(first, q);
   const bar = `<span class="cbar" style="background:${catColor(m.g)}"></span>`;
-  if (st.view==='list') return `<button class="row ${m.p?'pinned':''}" data-id="${m.id}">${bar}<span class="txt">${m.p?'📌 ':''}${txt}</span><span class="when">${shortDate(m.c)}</span></button>`;
-  return `<button class="tile ${m.p?'pinned':''}" data-id="${m.id}">${bar}<span class="txt">${txt}</span><span class="when"><span>${shortDate(m.c)}${m.u?' ✎':''}</span><span class="pinmark">${m.p?'📌':''}</span></span></button>`;
+  if (st.view==='list') return `<button class="row ${m.p?'pinned':''}${selSet.has(m.id)?' on-sel':''}" data-id="${m.id}">${CKH}${bar}<span class="txt">${m.p?'📌 ':''}${txt}</span><span class="when">${shortDate(m.c)}</span></button>`;
+  return `<button class="tile ${m.p?'pinned':''}${selSet.has(m.id)?' on-sel':''}" data-id="${m.id}">${CKH}${bar}<span class="txt">${txt}</span><span class="when"><span>${shortDate(m.c)}${m.u?' ✎':''}</span><span class="pinmark">${m.p?'📌':''}</span></span></button>`;
 }
 
 function render(){
@@ -322,7 +354,9 @@ function render(){
     flush();
   }
   box.innerHTML = h;
-  box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openView(+b.dataset.id));
+  box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { if (justPressed) { justPressed=false; return; } if (selMode) toggleSel(+b.dataset.id); else openView(+b.dataset.id); });
+  shownIds = [...box.querySelectorAll('[data-id]')].map(b=>+b.dataset.id);
+  box.classList.toggle('sel', selMode); updSel();
   document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===st.sort));
   document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===st.view));
 }
@@ -339,11 +373,11 @@ function openSheet(html, full){
 function closeSheet(){
   if (tg) { try { tg.enableVerticalSwipes && tg.enableVerticalSwipes(); } catch(e){} }
   $('sheet').classList.remove('on'); $('dim').classList.remove('on'); sheetOpen = false;
-  if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch(e){} }
+  if (tg && tg.BackButton && !selMode) { try { tg.BackButton.hide(); } catch(e){} }
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
 }
 $('dim').onclick = closeSheet;
-if (tg && tg.BackButton) tg.BackButton.onClick(closeSheet);
+if (tg && tg.BackButton) tg.BackButton.onClick(() => { if (sheetOpen) closeSheet(); else if (selMode) exitSel(); });
 
 function catPicker(sel){
   if (!cats.length) return '';
@@ -439,6 +473,89 @@ let cfFn = null;
 function ask(html, fn){ $('cfText').innerHTML = html; cfFn = fn; $('confirm').classList.add('on'); }
 $('cfNo').onclick = () => $('confirm').classList.remove('on');
 $('cfYes').onclick = () => { $('confirm').classList.remove('on'); cfFn && cfFn(); };
+
+/* ---------- 꾹 눌러 여러 개 선택 (삼성 노트·아이폰처럼) ---------- */
+let selMode = false, selSet = new Set(), shownIds = [], justPressed = false;
+let lp = null;   // 길게 누르기 상태
+const selHaptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch(e){} };
+function cardEl(id){ return $('list').querySelector(`[data-id="${id}"]`); }
+function paint(id){ const el = cardEl(id); if (el) el.classList.toggle('on-sel', selSet.has(id)); }
+function updSel(){
+  document.body.classList.toggle('selmode', selMode);
+  const n = selSet.size;
+  $('selCount').textContent = n ? `${n}개 선택` : '메모 선택';
+  $('selAll').textContent = shownIds.length && shownIds.every(id=>selSet.has(id)) ? '선택 해제' : '전체 선택';
+  $('selEdit').disabled = n !== 1;
+  $('selDel').disabled = !n;
+  $('selDelT').textContent = n > 1 ? `${n}개 삭제` : '삭제';
+}
+function enterSel(){ if (selMode) return; selMode = true; $('list').classList.add('sel'); if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch(e){} } updSel(); }
+function exitSel(){
+  selMode = false; selSet.clear(); $('list').classList.remove('sel');
+  $('list').querySelectorAll('.on-sel').forEach(e=>e.classList.remove('on-sel'));
+  if (tg && tg.BackButton && !sheetOpen) { try { tg.BackButton.hide(); } catch(e){} }
+  updSel();
+}
+function toggleSel(id){ selSet.has(id) ? selSet.delete(id) : selSet.add(id); paint(id); selHaptic(); updSel(); }
+function setSel(id, on){ if (selSet.has(id) === on) return; on ? selSet.add(id) : selSet.delete(id); paint(id); selHaptic(); updSel(); }
+const idAt = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest && el.closest('#list [data-id]'); return c ? +c.dataset.id : null; };
+
+$('list').addEventListener('pointerdown', e => {
+  const c = e.target.closest('[data-id]'); if (!c || sheetOpen) return;
+  const id = +c.dataset.id;
+  lp = { id, x: e.clientX, y: e.clientY, drag: false, mode: true, last: id };
+  lp.t = setTimeout(() => {
+    if (!lp) return;
+    enterSel();
+    lp.mode = !selSet.has(id);          // 안 고른 메모에서 시작하면 '고르기', 고른 메모면 '풀기'
+    setSel(id, lp.mode);
+    lp.drag = true; justPressed = true;
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
+  }, 420);
+});
+function moveAt(x, y){
+  if (!lp) return;
+  if (!lp.drag) { if (Math.hypot(x - lp.x, y - lp.y) > 10) { clearTimeout(lp.t); lp = null; } return; }
+  // 끌고 지나가는 메모를 모두 같은 방식(고르기/풀기)으로
+  const id = idAt(x, y);
+  if (id != null && id !== lp.last) {
+    // 빠르게 끌어서 건너뛴 메모도 채우기 (보이는 순서 기준)
+    const a = shownIds.indexOf(lp.last), b = shownIds.indexOf(id);
+    if (a >= 0 && b >= 0) { const s = Math.min(a,b), t = Math.max(a,b); for (let i = s; i <= t; i++) setSel(shownIds[i], lp.mode); }
+    else setSel(id, lp.mode);
+    lp.last = id;
+  }
+  // 화면 끝으로 끌면 자동 스크롤
+  const edge = 70;
+  if (y < edge) scrollBy(0, -12); else if (y > innerHeight - edge) scrollBy(0, 12);
+}
+addEventListener('pointermove', e => moveAt(e.clientX, e.clientY));
+const endLp = () => { if (lp) { clearTimeout(lp.t); if (lp.drag) setTimeout(()=>{ justPressed = false; }, 350); } lp = null; };
+addEventListener('pointerup', endLp); addEventListener('pointercancel', e => { if (lp && lp.drag) return; endLp(); });
+// 끌어서 고르는 동안에는 화면이 같이 스크롤되지 않게
+document.addEventListener('touchmove', e => { if (lp && lp.drag) { e.preventDefault(); const t = e.touches[0]; t && moveAt(t.clientX, t.clientY); } }, { passive:false });
+addEventListener('touchend', endLp);
+$('list').addEventListener('contextmenu', e => e.preventDefault());
+
+$('selCancel').onclick = exitSel;
+$('selAll').onclick = () => {
+  const all = shownIds.length && shownIds.every(id=>selSet.has(id));
+  shownIds.forEach(id => all ? selSet.delete(id) : selSet.add(id));
+  shownIds.forEach(paint); haptic(); updSel();
+};
+$('selEdit').onclick = () => { const id = [...selSet][0]; const m = memos.find(x=>x.id===id); exitSel(); if (m) openEdit(m); };
+$('selDel').onclick = () => {
+  const ids = [...selSet]; if (!ids.length) return;
+  const all = ids.length === memos.length;
+  ask(`${all ? `메모 전체(${ids.length}개)를` : ids.length > 1 ? `메모 ${ids.length}개를` : '이 메모를'} 삭제할까요?<br><span style="font-size:13px;font-weight:400;color:var(--sub)">삭제하면 되돌릴 수 없어요</span>`, async () => {
+    const gone = memos.filter(m => selSet.has(m.id));
+    memos = memos.filter(m => !selSet.has(m.id));
+    exitSel(); render(); haptic('ok'); toast(`🗑 ${gone.length}개 삭제했어요`);
+    const failed = [];
+    for (const m of gone) { try { await api('del', { id:m.id }); } catch(e){ failed.push(m); } }
+    if (failed.length) { memos = memos.concat(failed); render(); toast(`${failed.length}개는 못 지웠어요. 다시 해 주세요`); }
+  });
+};
 
 /* ---------- 이벤트 ---------- */
 $('fab').onclick = () => { haptic(); openEdit(null); };
