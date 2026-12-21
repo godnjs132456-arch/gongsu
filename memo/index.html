@@ -82,15 +82,20 @@ mark{background:var(--yel);color:inherit;border-radius:4px;padding:0 1px}
 /* 아래에서 올라오는 창 */
 .dim{position:fixed;inset:0;background:rgba(78,65,96,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 .dim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.3,1);z-index:11;max-height:88vh;display:flex;flex-direction:column}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.25,1),height .2s;z-index:11;max-height:calc(var(--vh,100vh) - 10px);display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(78,65,96,.12)}
+#sheetIn{display:flex;flex-direction:column;flex:1;min-height:0}
+.sheet.full{height:calc(var(--vh,100vh) - 10px);border-radius:28px 28px 0 0}
 .sheet.on{transform:none}
 .grab{width:40px;height:5px;border-radius:3px;background:#E8DCC6;margin:0 auto 10px}
-.sheet h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
-.sheet h3 .close{font-size:20px;color:var(--sub);padding:4px}
-.meta{font-size:12px;color:var(--sub);font-weight:600;line-height:1.6;margin-bottom:10px}
-.body{flex:1;overflow:auto;background:var(--card);border-radius:16px;padding:14px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-all;min-height:120px;box-shadow:var(--shadow)}
-textarea.edit{width:100%;min-height:170px;max-height:46vh;resize:none;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:14px;font-size:15.5px;line-height:1.6;outline:0}
-textarea.edit:focus{border-color:var(--lav)}
+.sheet h3{margin:0 0 10px;font-size:17px;font-weight:700;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center;flex:none}
+.sheet h3 .close{width:30px;height:30px;border-radius:50%;background:rgba(78,65,96,.07);display:grid;place-items:center;font-size:0;color:var(--sub)}
+.sheet h3 .close::before{content:"";width:11px;height:11px;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%)}
+.sheet h3 .close:active{background:rgba(78,65,96,.14)}
+.meta{font-size:12px;color:var(--sub);font-weight:500;line-height:1.6;margin-bottom:10px;flex:none}
+.body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:20px;padding:18px 18px 28px;font-size:16px;line-height:1.7;letter-spacing:-.1px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;border:.5px solid rgba(78,65,96,.06);box-shadow:0 1px 3px rgba(78,65,96,.05)}
+textarea.edit{width:100%;flex:1;min-height:120px;resize:none;border:.5px solid rgba(78,65,96,.08);border-radius:20px;background:var(--card);padding:18px;font-size:16px;line-height:1.7;outline:0;box-shadow:0 1px 3px rgba(78,65,96,.05);transition:box-shadow .2s}
+textarea.edit:focus{box-shadow:0 0 0 3px rgba(185,166,219,.35)}
+.sheet:not(.full) textarea.edit{flex:none;min-height:170px;max-height:46vh}
 .catpick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 .catpick .chip{height:30px;font-size:12.5px}
 .btns{display:flex;gap:8px;margin-top:12px}
@@ -98,6 +103,20 @@ textarea.edit:focus{border-color:var(--lav)}
 .btn.main{background:var(--lav-d);color:#fff}
 .btn.warn{background:#FCE8EC;color:#D0577A}
 .btn.pin{background:var(--yel-s);color:#B8860B}
+/* 애플 느낌 동작 버튼 */
+.actbar{flex:none;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;padding-top:12px}
+.act{height:54px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;letter-spacing:-.1px;background:rgba(255,253,247,.92);border:.5px solid rgba(78,65,96,.09);box-shadow:0 1px 2px rgba(78,65,96,.05);color:var(--ink);transition:transform .12s,opacity .12s,background .2s}
+.act svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.act:active{transform:scale(.96);opacity:.8}
+.act.edit{flex-direction:row;gap:7px;font-size:16px;background:var(--lav-d);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(142,114,200,.32)}
+.act.edit svg{width:19px;height:19px;stroke-width:1.9}
+.act.pin{color:#B98A12}
+.act.pin.on{background:var(--yel-s);border-color:#F6E3A6}
+.act.pin.on svg{fill:currentColor}
+.act.del{color:#D0577A}
+.savebtn{flex:none;margin-top:12px;height:54px;border-radius:17px;background:var(--lav-d);color:#fff;font-size:16px;font-weight:600;letter-spacing:-.2px;box-shadow:0 6px 16px rgba(142,114,200,.32);transition:transform .12s,opacity .12s}
+.savebtn:active{transform:scale(.98);opacity:.85}
+.savebtn:disabled{opacity:.5}
 .btn:disabled{opacity:.5}
 .catlist{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;max-height:40vh;overflow:auto}
 .catitem{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:13px;padding:11px 12px;font-weight:700;font-size:14px}
@@ -112,8 +131,13 @@ textarea.edit:focus{border-color:var(--lav)}
 .toast.on{opacity:.94;transform:translate(-50%,0)}
 .confirm{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(78,65,96,.3)}
 .confirm.on{display:flex}
-.confirm .box{background:var(--bg);border-radius:20px;padding:20px 18px 16px;width:min(86vw,320px);text-align:center}
-.confirm p{margin:0 0 14px;font-size:15px;font-weight:700;line-height:1.5}
+.confirm .box{background:rgba(255,250,238,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:18px;width:min(78vw,290px);text-align:center;overflow:hidden;box-shadow:0 12px 40px rgba(78,65,96,.22);animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(1.08);opacity:0}}
+.confirm p{margin:0;padding:20px 18px 18px;font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.2px}
+.cfb{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid rgba(78,65,96,.16)}
+.cfb button{height:48px;font-size:16px;color:var(--lav-d);font-weight:500}
+.cfb button+button{border-left:.5px solid rgba(78,65,96,.16);color:#D0577A;font-weight:600}
+.cfb button:active{background:rgba(78,65,96,.06)}
 </style>
 </head>
 <body>
@@ -147,13 +171,17 @@ textarea.edit:focus{border-color:var(--lav)}
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
-<div class="confirm" id="confirm"><div class="box"><p id="cfText"></p><div class="btns"><button class="btn" id="cfNo">아니요</button><button class="btn warn" id="cfYes">지울게요</button></div></div></div>
+<div class="confirm" id="confirm"><div class="box"><p id="cfText"></p><div class="cfb"><button id="cfNo">취소</button><button id="cfYes">삭제</button></div></div></div>
 
 <script>
 (function(){
 'use strict';
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#FFF8E7'); tg.setBackgroundColor('#FFF8E7'); } catch(e){} }
+// 보이는 화면 높이에 맞추기 (텔레그램은 100vh가 실제 화면보다 클 때가 있어 버튼이 잘렸음)
+const setVh = () => { const h = (tg && tg.viewportHeight) || window.innerHeight; document.documentElement.style.setProperty('--vh', h + 'px'); };
+setVh(); addEventListener('resize', setVh);
+if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', setVh); } catch(e){} }
 const haptic = t => { try { tg && tg.HapticFeedback && (t==='ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred('light')); } catch(e){} };
 
 // 연결 정보: 데이 봇이 버튼 주소 뒤(#)에 붙여줌 → 저장소에는 없음
@@ -301,12 +329,15 @@ function render(){
 
 /* ---------- 아래 창 ---------- */
 let sheetOpen = false;
-function openSheet(html){
-  $('sheetIn').innerHTML = html; $('sheet').classList.add('on'); $('dim').classList.add('on'); sheetOpen = true;
+function openSheet(html, full){
+  if (full && tg) { try { tg.expand(); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch(e){} }
+  setVh();
+  $('sheetIn').innerHTML = html; $('sheet').classList.toggle('full', !!full); $('sheet').classList.add('on'); $('dim').classList.add('on'); sheetOpen = true;
   if (tg && tg.BackButton) { try { tg.BackButton.show(); } catch(e){} }
   const c = $('sheetIn').querySelector('.close'); if (c) c.onclick = closeSheet;
 }
 function closeSheet(){
+  if (tg) { try { tg.enableVerticalSwipes && tg.enableVerticalSwipes(); } catch(e){} }
   $('sheet').classList.remove('on'); $('dim').classList.remove('on'); sheetOpen = false;
   if (tg && tg.BackButton) { try { tg.BackButton.hide(); } catch(e){} }
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
@@ -324,19 +355,29 @@ function bindPicker(state){
   p.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { state.g = b.dataset.g; p.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b)); haptic(); });
 }
 
+const IC = {
+  pin: '<svg viewBox="0 0 24 24"><path d="M15 3.5 20.5 9l-2.2.8-3.6 3.6.4 4.1-1.6 1.6-3.7-3.7L5 20.2l-1.2-1.2 4.8-4.8-3.7-3.7 1.6-1.6 4.1.4 3.6-3.6z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2a2.1 2.1 0 0 0 0-3L17.8 5a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="m13.5 6.5 4 4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3v1.7M6.5 6.5l.8 12.2c.1 1 .9 1.8 1.9 1.8h5.6c1 0 1.8-.8 1.9-1.8l.8-12.2M10 10.5v6M14 10.5v6"/></svg>',
+};
 function openView(id){
   const m = memos.find(x=>x.id===id); if (!m) return;
   haptic();
-  openSheet(`<h3><span>${m.g?`<span style="color:${catColor(m.g)}">●</span> ${esc(m.g)}`:'메모'} <span style="color:var(--sub);font-size:13px">#${m.id}</span></span><button class="close">✕</button></h3>
+  openSheet(`<h3><span>${m.g?`<span style="color:${catColor(m.g)}">●</span> ${esc(m.g)}`:'메모'} <span style="color:var(--sub);font-size:13px">#${m.id}</span></span><button class="close" aria-label="닫기">✕</button></h3>
     <div class="meta">✍️ ${full(m.c)} 작성${m.u?`<br>✏️ ${full(m.u)} 수정`:''}</div>
     <div class="body">${highlight(m.t, norm(st.q))}</div>
-    <div class="btns"><button class="btn pin" id="bPin">${m.p?'📌 고정 해제':'📌 고정'}</button><button class="btn" id="bEdit">✏️ 수정</button><button class="btn warn" id="bDel">🗑</button></div>`);
+    <div class="actbar">
+      <button class="act pin${m.p?' on':''}" id="bPin" aria-label="${m.p?'고정 해제':'맨 위에 고정'}">${IC.pin}<span>${m.p?'고정됨':'고정'}</span></button>
+      <button class="act edit" id="bEdit">${IC.edit}<span>수정</span></button>
+      <button class="act del" id="bDel">${IC.trash}<span>삭제</span></button>
+    </div>`, true);
+  $('sheetIn').querySelector('.body').scrollTop = 0;
   $('bEdit').onclick = () => openEdit(m);
   $('bPin').onclick = async () => {
     const was = m.p; m.p = was?0:1; render(); closeSheet(); haptic('ok'); toast(m.p?'📌 맨 위에 고정했어요':'고정을 풀었어요');
     try { await api('pin', { id:m.id, pin:m.p }); } catch(e){ m.p = was; render(); toast('저장 못 했어요. 다시 해 주세요'); }
   };
-  $('bDel').onclick = () => ask('이 메모를 지울까요?<br><span style="font-size:13px;color:var(--sub)">지우면 되돌릴 수 없어요</span>', async () => {
+  $('bDel').onclick = () => ask('이 메모를 삭제할까요?<br><span style="font-size:13px;font-weight:400;color:var(--sub)">삭제하면 되돌릴 수 없어요</span>', async () => {
     const i = memos.indexOf(m); memos.splice(i,1); render(); closeSheet(); toast('🗑 지웠어요');
     try { await api('del', { id:m.id }); } catch(e){ memos.splice(i,0,m); render(); toast('지우지 못했어요. 다시 해 주세요'); }
   });
@@ -345,10 +386,10 @@ function openView(id){
 function openEdit(m){
   const isNew = !m;
   const state = { g: isNew ? (cats.indexOf(st.cat)>=0 ? st.cat : '') : (m.g||'') };
-  openSheet(`<h3><span>${isNew?'🌷 새 메모':'✏️ 메모 수정'}</span><button class="close">✕</button></h3>
+  openSheet(`<h3><span>${isNew?'새 메모':'메모 수정'}</span><button class="close" aria-label="닫기">✕</button></h3>
     <textarea class="edit" id="ed" placeholder="생각난 걸 적어 두세요…">${isNew?'':esc(m.t)}</textarea>
     ${catPicker(state.g)}
-    <div class="btns"><button class="btn main" id="bSave">저장</button></div>`);
+    <button class="savebtn" id="bSave">${isNew?'저장':'수정 완료'}</button>`, true);
   bindPicker(state);
   const ed = $('ed'); setTimeout(()=>{ ed.focus(); if(!isNew) ed.setSelectionRange(ed.value.length, ed.value.length); }, 260);
   $('bSave').onclick = async () => {
@@ -364,13 +405,13 @@ function openEdit(m){
         Object.assign(m, r.memo); toast('✏️ 고쳤어요');
       }
       haptic('ok'); closeSheet(); render();
-    } catch(e){ b.disabled = false; b.textContent = '저장'; toast('저장 못 했어요: ' + e.message); }
+    } catch(e){ b.disabled = false; b.textContent = isNew?'저장':'수정 완료'; toast('저장 못 했어요: ' + e.message); }
   };
 }
 
 function openCats(){
   const draw = () => {
-    openSheet(`<h3><span>🏷 카테고리</span><button class="close">✕</button></h3>
+    openSheet(`<h3><span>🏷 카테고리</span><button class="close" aria-label="닫기">✕</button></h3>
       <div class="catlist">${cats.length ? cats.map((c,i)=>`<div class="catitem"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><span class="n">${esc(c)}</span><span style="font-size:12px;color:var(--sub)">${memos.filter(m=>m.g===c).length}개</span><button class="del" data-i="${i}">삭제</button></div>`).join('') : '<div class="empty" style="padding:20px">카테고리가 아직 없어요<br>예) 공부 · 돈 · 집 · 건강</div>'}</div>
       <div class="addcat"><input id="newCat" maxlength="12" placeholder="새 카테고리 이름"><button class="btn main" id="bAddCat">추가</button></div>`);
     $('sheetIn').querySelectorAll('.del').forEach(b => b.onclick = () => {
