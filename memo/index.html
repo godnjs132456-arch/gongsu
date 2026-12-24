@@ -420,16 +420,26 @@ async function prepImage(f){
 }
 async function upload(file){
   const r = await api('upload', { name: file.name || 'file', mime: file.type || 'application/octet-stream', data: await blobToB64(file) });
+  if (!r.id) throw new Error('unknown action');
   idb.set(r.id, file);
   return r;
 }
 const viewer = $('viewer');
 viewer.onclick = () => { viewer.classList.remove('on'); };
 function openViewer(src){ $('viewerImg').src = src; viewer.classList.add('on'); }
-function openFile(id){
-  const u = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
-  if (DEMO) { attBlob(id).then(b => window.open(URL.createObjectURL(b), '_blank')).catch(()=>toast('파일을 못 열었어요')); return; }
-  try { tg && tg.openLink ? tg.openLink(u) : window.open(u, '_blank'); } catch(e){ window.open(u, '_blank'); }
+async function openFile(id, name){
+  // 텔레그램 안에서는 파일을 바로 못 열어서, 데이 대화창으로 보내서 열어요
+  if (!DEMO && tg && tg.initData) {
+    toast('데이 대화창으로 보내는 중…');
+    try { await api('sendfile', { id }); toast('데이 대화창으로 보냈어요. 거기서 눌러 열어 주세요'); } catch(e){ toast(e.message); }
+    return;
+  }
+  toast('파일 여는 중…');
+  try {
+    const u = URL.createObjectURL(await attBlob(id)), a = document.createElement('a');
+    a.href = u; a.download = name || '파일'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch(e){ toast('파일을 못 열었어요'); }
 }
 
 // 띄어쓰기 무시하고 찾은 부분 <mark>
@@ -566,7 +576,7 @@ function openView(id){
   const bd = $('sheetIn').querySelector('.body'); bd.scrollTop = 0; hydrate(bd);
   bd.onclick = e => {
     const im = e.target.closest('.att.img'); if (im && im.querySelector('img').src) { openViewer(im.querySelector('img').src); return; }
-    const fl = e.target.closest('.att.file'); if (fl) openFile(fl.dataset.f);
+    const fl = e.target.closest('.att.file'); if (fl) openFile(fl.dataset.f, fl.dataset.name);
   };
   $('bEdit').onclick = () => openEdit(m);
   $('bPin').onclick = async () => {
@@ -698,7 +708,7 @@ function insertAtCursor(html){
 async function addFiles(list, forceImage){
   for (const f0 of list) {
     const isImg = f0.type.startsWith('image/') && (forceImage || true);
-    if (f0.size > 25*1048576) { toast('25MB보다 큰 파일은 못 넣어요'); continue; }
+    if (f0.size > 19*1048576) { toast('19MB보다 큰 파일은 못 넣어요'); continue; }
     if (isImg) {
       const local = URL.createObjectURL(f0);
       const el = insertAtCursor(imgHtml('', 100, true)); if (!el) return;
